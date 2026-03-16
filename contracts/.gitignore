@@ -1,0 +1,219 @@
+# ============================================================
+# Foundry / Solidity Smart Contracts .gitignore
+# ============================================================
+
+# ============================================================
+# Compiler Build Artifacts
+# ============================================================
+# Cache directory (compiler cache)
+cache/
+
+# Output directory (compiled artifacts)
+out/
+
+# Build artifacts
+*.abi
+*.bin
+
+# ============================================================
+# Dependencies (use forge install to get them)
+# ============================================================
+lib/
+
+# ============================================================
+# Broadcast Logs (Deployment Records)
+# ============================================================
+# Keep the broadcast directory structure but ignore development logs
+!/broadcast/
+/broadcast/*/31337/          # Local anvil chain logs
+/broadcast/**/dry-run/        # Dry run logs
+/broadcast/**/*.lpc           # Log files
+
+# ============================================================
+# Gas Snapshots
+# ============================================================
+# Uncomment if you don't want to track gas snapshots
+#.gas-snapshot
+**/.gas-snapshot
+
+# ============================================================
+# Test Coverage
+# ============================================================
+# Coverage reports
+coverage/
+.lcov/
+
+# ============================================================
+# Slither Reports
+# ============================================================
+# Slither security analysis reports
+slither-report/
+*.slither.*
+
+# ============================================================
+# Documentation (Generated)
+# ============================================================
+# Generated documentation docs
+docs/api/
+*.md.bak
+
+# ============================================================
+# Deployment & Environment
+# ============================================================
+# Deployment-specific files
+deployment/
+broadcast/
+
+# Environment files (if contracts-specific)
+.env.local
+.env.*.local
+
+# ============================================================
+# IDE & Editor Files
+# ============================================================
+# VSCode
+.vscode/
+!.vscode/settings.json
+!.vscode/extensions.json
+
+# IntelliJ IDEA
+.idea/
+
+# Vim
+*.swp
+*.swo
+*.swn
+
+# Emacs
+*~
+\#*\#
+.\#*
+
+# ============================================================
+# Operating System Files
+# ============================================================
+# macOS
+.DS_Store
+.AppleDouble
+.LSOverride
+
+# Windows
+Thumbs.db
+ehthumbs.db
+Desktop.ini
+
+# ============================================================
+# Temporary Files
+# ============================================================
+*.tmp
+*.temp
+*.log
+*.log.*
+
+# ============================================================
+# OpenZeppelin (if vendored instead of submodule)
+# ============================================================
+# If you vendor OpenZeppelin instead of using git submodules
+# vendor/openzeppelin-contracts/
+
+# ============================================================
+# Node.js (if using for scripts or testing)
+# ============================================================
+node_modules/
+package-lock.json
+yarn.lock
+pnpm-lock.yaml
+
+# ============================================================
+# Rust (if using Foundry's Rust tooling)
+# ============================================================
+# Cargo build artifacts
+target/
+Cargo.lock
+
+# ============================================================
+# Security & Sensitive Files
+# ============================================================
+# Private keys and wallets
+*.key
+*.pem
+wallet.json
+keystore.json
+secret.txt
+
+# ============================================================
+# Foundry-specific
+# ============================================================
+# Foundry config backups
+foundry.toml.bak
+foundry.toml.old
+
+# Lock file (usually committed, but uncomment to ignore)
+# foundry.lock
+
+# Remappings (if auto-generated)
+# remappings.txt
+
+# ============================================================
+# TypeChain / Typed Contracts (if using)
+# ============================================================
+typechain-types/
+*.tsbuildinfo
+
+# ============================================================
+# Hardhat Compatibility (if migrating)
+# ============================================================
+# Hardhat artifacts and cache
+artifacts/
+cache/
+
+# Typechain files
+typechain/
+typechain-types/
+
+# ============================================================
+# Ethers.js / Viem ABIs (if exported)
+# ============================================================
+abis/
+artifacts/*.json
+
+# ============================================================
+# Debug & Trace Files
+# ============================================================
+# Debug traces
+*.trace
+*.debug-trace
+
+# Transaction logs
+tx-logs/
+transactions.log
+
+# ============================================================
+# Snapshot Files
+# ============================================================
+# State snapshots
+snapshots/
+*.snap
+
+# ============================================================
+# Linting & Formatting
+# ============================================================
+# Solhint reports
+.solhint-cache
+.solhint-report.json
+
+# Prettier (if used for Solidity)
+.prettiercache
+
+# ============================================================
+# Misc
+# ============================================================
+# Backup files
+*.bak
+*.backup
+*.old
+
+# Archive files
+*.zip
+*.tar
+*.tar.gz

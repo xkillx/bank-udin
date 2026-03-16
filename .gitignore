@@ -1,0 +1,221 @@
+# ============================================================
+# Bank Udin - Comprehensive .gitignore
+# Covers: Foundry/Solidity, Angular/TypeScript, Rust, General
+# ============================================================
+
+# ============================================================
+# Environment Variables (NEVER COMMIT)
+# ============================================================
+.env
+.env.local
+.env.*.local
+*.env
+
+# ============================================================
+# Foundry / Solidity
+# ============================================================
+# Compiler files
+**/cache/
+**/out/
+
+# Broadcast logs (keep structure but ignore dev logs)
+!/broadcast/
+/broadcast/*/31337/
+/broadcast/**/dry-run/
+/broadcast/**/*.lpc
+
+# Build artifacts
+**/*.abi
+**/*.bin
+
+# ============================================================
+# Angular / TypeScript / Node.js
+# ============================================================
+# Dependencies
+node_modules/
+jspm_packages/
+
+# Build outputs
+dist/
+build/
+.next/
+out/
+
+# Angular specific
+.angular/
+.ng-cache/
+
+# TypeScript
+*.tsbuildinfo
+*.log
+
+# Testing
+coverage/
+.nyc_output/
+
+# ============================================================
+# Rust / Cargo
+# ============================================================
+# Cargo build artifacts
+**/target/
+**/Cargo.lock
+
+# Rust analyzer
+.rustup/
+.cargo/
+
+# ============================================================
+# PostgreSQL / Database
+# ============================================================
+*.db
+*.sqlite
+*.sqlite3
+*.pgdata
+
+# Database migrations backups
+*.sql.backup
+
+# ============================================================
+# IDE & Editors
+# ============================================================
+# Visual Studio Code
+.vscode/
+!.vscode/extensions.json
+!.vscode/settings.json
+!.vscode/tasks.json
+!.vscode/launch.json
+
+# IntelliJ IDEA
+.idea/
+*.iml
+*.iws
+*.ipr
+
+# Vim
+*.swp
+*.swo
+*.swn
+*~
+
+# Emacs
+*~
+\#*\#
+.\#*
+
+# Sublime Text
+*.sublime-project
+*.sublime-workspace
+
+# ============================================================
+# Operating Systems
+# ============================================================
+# macOS
+.DS_Store
+.AppleDouble
+.LSOverride
+._*
+.DocumentRevisions-V100
+.fseventsd
+.Spotlight-V100
+.TemporaryItems
+.Trashes
+.VolumeIcon.icns
+.com.apple.timemachine.donotpresent
+
+# Windows
+Thumbs.db
+Thumbs.db:encryptable
+ehthumbs.db
+ehthumbs_vista.db
+*.stackdump
+[Dd]esktop.ini
+$RECYCLE.BIN/
+*.lnk
+
+# Linux
+.directory
+.Trash-*
+.nfs*
+
+# ============================================================
+# Logs & Temporary Files
+# ============================================================
+*.log
+*.logs
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+lerna-debug.log*
+pnpm-debug.log*
+
+# Server temp files
+*.tmp
+*.temp
+*.pid
+*.seed
+*.pid.lock
+
+# ============================================================
+# Deployment & CI/CD
+# ============================================================
+# Deployment records
+deployment/*.json
+deployment/records/
+
+# Gas snapshots (optional - comment out if you want to commit)
+**/.gas-snapshot
+
+# ============================================================
+# Documentation (Generated)
+# ============================================================
+docs/api/
+typedoc/
+*.md.bak
+
+# ============================================================
+# Security & Sensitive Data
+# ============================================================
+# Private keys & certificates
+*.key
+*.pem
+*.cert
+*.crt
+*.p12
+*.pfx
+
+# Wallet files
+wallet.json
+keystore.json
+
+# ============================================================
+# Test & Coverage Reports
+# ============================================================
+coverage/
+*.coverage
+.coverage/
+.nyc_output/
+test-results/
+
+# ============================================================
+# Misc
+# ============================================================
+# Package manager locks (optional - uncomment if needed)
+# package-lock.json
+# yarn.lock
+# pnpm-lock.yaml
+
+# Backup files
+*.bak
+*.backup
+*.old
+
+# Archive files
+*.zip
+*.tar
+*.tar.gz
+*.rar
+
+# Local configuration files (with example)
+# - Keep config.example.js but ignore config.js
+config.local.*
+settings.local.*
