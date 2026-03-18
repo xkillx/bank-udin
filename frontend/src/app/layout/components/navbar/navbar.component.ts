@@ -1,6 +1,7 @@
-import { Component } from '@angular/core';
+import { Component, inject } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { RouterLink, RouterLinkActive } from '@angular/router';
+import { ThemeService } from '@core/services/theme/theme.service';
 import { WalletConnectorComponent } from '@shared/components/wallet-connector/wallet-connector.component';
 
 @Component({
@@ -11,6 +12,10 @@ import { WalletConnectorComponent } from '@shared/components/wallet-connector/wa
   styleUrls: ['./navbar.component.scss'],
 })
 export class NavbarComponent {
+  private readonly themeService = inject(ThemeService);
+
+  readonly currentTheme = this.themeService.currentTheme;
+
   isMenuOpen = false;
 
   navigationLinks = [
@@ -21,5 +26,9 @@ export class NavbarComponent {
 
   toggleMenu(): void {
     this.isMenuOpen = !this.isMenuOpen;
+  }
+
+  toggleTheme(): void {
+    this.themeService.toggleTheme();
   }
 }

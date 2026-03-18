@@ -1,5 +1,5 @@
-<main class="mx-auto w-full max-w-7xl px-4 pb-12 pt-8 md:px-8">
-  <section class="relative overflow-hidden rounded-3xl border border-[#21413b] bg-[#102926]">
+<main class="dashboard-page mx-auto w-full max-w-7xl px-4 pb-12 pt-8 md:px-8">
+  <section class="hero-panel relative overflow-hidden rounded-3xl border border-[#21413b] bg-[#102926]">
     <div class="absolute inset-0 bg-[radial-gradient(circle_at_10%_30%,rgba(19,236,207,0.14),transparent_45%),radial-gradient(circle_at_90%_80%,rgba(255,194,44,0.08),transparent_48%)]"></div>
     <div class="relative z-10 flex flex-col items-center px-6 py-14 text-center md:py-16">
       <h1 class="text-4xl font-black tracking-tight text-slate-100 md:text-5xl">Welcome to Bank Udin!</h1>
@@ -15,7 +15,7 @@
 
   <section class="mt-7 grid grid-cols-1 gap-6 lg:grid-cols-12">
     <div class="flex flex-col gap-6 lg:col-span-4">
-      <article class="rounded-3xl border border-[#25463f] bg-[#12302b] p-6">
+      <article class="dashboard-card rounded-3xl border border-[#25463f] bg-[#12302b] p-6">
         <div class="mb-5 flex items-start justify-between">
           <h3 class="text-xs font-bold uppercase tracking-[0.18em] text-slate-500">My UDIN Account</h3>
           <span class="material-symbols-outlined text-primary">account_balance</span>
@@ -33,7 +33,7 @@
         </div>
       </article>
 
-      <article class="rounded-3xl border border-[#25463f] bg-[#12302b] p-6">
+      <article class="dashboard-card rounded-3xl border border-[#25463f] bg-[#12302b] p-6">
         <h3 class="mb-5 flex items-center gap-2 text-lg font-black text-slate-100">
           <span class="material-symbols-outlined text-[#f3b332]">send</span>
           Transfer UDIN
@@ -43,7 +43,7 @@
           <div>
             <label class="mb-2 ml-1 block text-[11px] font-bold uppercase tracking-[0.14em] text-slate-500">Recipient Address</label>
             <input
-              class="w-full rounded-xl border border-[#274740] bg-[#0d2421] px-4 py-3 text-slate-100 placeholder-slate-500 focus:border-primary focus:outline-none"
+                class="dashboard-input w-full rounded-xl border border-[#274740] bg-[#0d2421] px-4 py-3 text-slate-100 placeholder-slate-500 focus:border-primary focus:outline-none"
               placeholder="0x..."
               type="text"
             />
@@ -53,11 +53,11 @@
             <label class="mb-2 ml-1 block text-[11px] font-bold uppercase tracking-[0.14em] text-slate-500">Amount</label>
             <div class="relative">
               <input
-                class="w-full rounded-xl border border-[#274740] bg-[#0d2421] px-4 py-3 pr-16 text-slate-100 placeholder-slate-500 focus:border-primary focus:outline-none"
+                class="dashboard-input w-full rounded-xl border border-[#274740] bg-[#0d2421] px-4 py-3 pr-16 text-slate-100 placeholder-slate-500 focus:border-primary focus:outline-none"
                 placeholder="0.00"
                 type="number"
               />
-              <span class="absolute right-4 top-1/2 -translate-y-1/2 text-sm font-bold text-primary">UDIN</span>
+              <span class="amount-unit absolute right-4 top-1/2 -translate-y-1/2 text-sm font-bold text-primary">UDIN</span>
             </div>
           </div>
 
@@ -69,7 +69,7 @@
     </div>
 
     <div class="flex flex-col gap-6 lg:col-span-8">
-      <article class="relative overflow-hidden rounded-3xl border border-[#25463f] bg-[#12302b] p-6 md:p-8">
+      <article class="dashboard-card relative overflow-hidden rounded-3xl border border-[#25463f] bg-[#12302b] p-6 md:p-8">
         <div class="pointer-events-none absolute right-0 top-0 p-8 opacity-[0.06]">
           <span class="material-symbols-outlined text-[160px]">star_half</span>
         </div>
@@ -93,15 +93,15 @@
             <p class="text-[11px] font-bold uppercase tracking-[0.14em] text-slate-500">My Investment</p>
             <p class="text-2xl font-bold text-slate-100">100.00 UDIN</p>
           </div>
-          <div class="space-y-1 border-l border-[#2f4c47] pl-5">
+          <div class="pool-metric space-y-1 border-l border-[#2f4c47] pl-5">
             <p class="text-[11px] font-bold uppercase tracking-[0.14em] text-slate-500">Pool Size</p>
             <p class="text-2xl font-bold text-slate-100">50,000 UDIN</p>
           </div>
-          <div class="space-y-1 border-l border-[#2f4c47] pl-5">
+          <div class="pool-metric space-y-1 border-l border-[#2f4c47] pl-5">
             <p class="text-[11px] font-bold uppercase tracking-[0.14em] text-slate-500">Pool Share</p>
             <p class="text-2xl font-bold text-slate-100">0.2%</p>
           </div>
-          <div class="space-y-1 border-l border-[#2f4c47] pl-5">
+          <div class="pool-metric space-y-1 border-l border-[#2f4c47] pl-5">
             <p class="text-[11px] font-bold uppercase tracking-[0.14em] text-slate-500">Projected Profit</p>
             <p class="text-2xl font-black text-primary">+2.50 UDIN</p>
           </div>
@@ -122,8 +122,8 @@
         </div>
       </article>
 
-      <article class="overflow-hidden rounded-3xl border border-[#25463f] bg-[#12302b]">
-        <div class="flex items-center justify-between border-b border-[#25463f] bg-[#102925] px-6 py-5">
+      <article class="dashboard-card activity-card overflow-hidden rounded-3xl border border-[#25463f] bg-[#12302b]">
+        <div class="activity-header flex items-center justify-between border-b border-[#25463f] bg-[#102925] px-6 py-5">
           <h3 class="text-lg font-black text-slate-100">Recent Activity</h3>
           <button class="text-sm font-bold text-primary transition-colors hover:text-primary-light">View All Explorer</button>
         </div>
@@ -131,7 +131,7 @@
         <div class="overflow-x-auto">
           <table class="w-full min-w-[700px] text-left">
             <thead>
-              <tr class="border-b border-[#25463f] bg-[#0f2623] text-[11px] font-black uppercase tracking-[0.16em] text-slate-500">
+              <tr class="activity-head border-b border-[#25463f] bg-[#0f2623] text-[11px] font-black uppercase tracking-[0.16em] text-slate-500">
                 <th class="px-6 py-4">Type</th>
                 <th class="px-6 py-4">Amount</th>
                 <th class="px-6 py-4">Date</th>
@@ -142,7 +142,7 @@
 
             <tbody>
               @for (item of activities; track item.hash) {
-                <tr class="border-b border-[#1f3c37] transition-colors hover:bg-[#17332f]">
+                <tr class="activity-row border-b border-[#1f3c37] transition-colors hover:bg-[#17332f]">
                   <td class="px-6 py-4">
                     <div class="flex items-center gap-3">
                       <div

@@ -25,3 +25,38 @@ button {
   text-overflow: ellipsis;
   white-space: nowrap;
 }
+
+:host-context(.theme-light) .wallet-claim-btn {
+  border-color: #c6ddd6 !important;
+  background: #ecf7f2 !important;
+  color: #244841 !important;
+}
+
+:host-context(.theme-light) .wallet-pill-btn {
+  border-color: #5dd1be !important;
+}
+
+:host-context(.theme-light) .wallet-dropdown {
+  border-color: #c6ddd6 !important;
+  background: #f7fcfa !important;
+}
+
+:host-context(.theme-light) .wallet-dropdown .border-b {
+  border-color: #d8e9e3 !important;
+}
+
+:host-context(.theme-light) .wallet-dropdown p,
+:host-context(.theme-light) .wallet-dropdown-link {
+  color: #2f5950 !important;
+}
+
+:host-context(.theme-light) .wallet-dropdown-link:hover,
+:host-context(.theme-light) .wallet-disconnect-btn:hover {
+  background: #e9f6f1 !important;
+}
+
+:host-context(.theme-light) .wallet-network-warning {
+  border-color: #d2a125 !important;
+  background: #fff7e2 !important;
+  color: #915f00 !important;
+}

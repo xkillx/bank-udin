@@ -1,4 +1,4 @@
-<nav class="sticky top-0 z-50 border-b border-[#1e3a36] bg-[#0a1f1d]/90 backdrop-blur-md">
+<nav class="top-nav sticky top-0 z-50 border-b border-[#1e3a36] bg-[#0a1f1d]/90 backdrop-blur-md">
   <div class="mx-auto flex h-20 w-full max-w-7xl items-center justify-between px-4 md:px-8">
     <a routerLink="/dashboard" class="group flex items-center gap-3">
       <div class="flex size-11 items-center justify-center rounded-xl border border-primary/30 bg-primary/10 text-primary transition-all group-hover:scale-105 group-hover:bg-primary/20">
@@ -14,9 +14,9 @@
       @for (link of navigationLinks; track link.path) {
         <a
           [routerLink]="link.path"
-          routerLinkActive="text-slate-100"
+          routerLinkActive="nav-link-active"
           [routerLinkActiveOptions]="{ exact: link.path === '/dashboard' }"
-          class="text-sm font-semibold text-slate-400 transition-colors hover:text-primary"
+          class="nav-link text-sm font-semibold text-slate-400 transition-colors hover:text-primary"
         >
           {{ link.label }}
         </a>
@@ -24,6 +24,14 @@
     </div>
 
     <div class="flex items-center gap-3">
+      <button
+        (click)="toggleTheme()"
+        class="theme-toggle-btn hidden size-10 items-center justify-center rounded-lg border border-[#244540] text-slate-100 transition-colors hover:border-primary hover:text-primary md:flex"
+        [attr.aria-label]="currentTheme() === 'dark' ? 'Switch to light mode' : 'Switch to dark mode'"
+      >
+        <span class="material-symbols-outlined text-[20px]">{{ currentTheme() === 'dark' ? 'light_mode' : 'dark_mode' }}</span>
+      </button>
+
       <app-wallet-connector></app-wallet-connector>
       <button
         (click)="toggleMenu()"
@@ -36,14 +44,25 @@
   </div>
 
   @if (isMenuOpen) {
-    <div class="border-t border-[#1e3a36] bg-[#0c2623] px-4 py-4 md:hidden">
+    <div class="mobile-nav-panel border-t border-[#1e3a36] bg-[#0c2623] px-4 py-4 md:hidden">
       <div class="mx-auto flex w-full max-w-7xl flex-col gap-2">
+        <button
+          (click)="toggleTheme()"
+          class="theme-toggle-btn mobile-theme-toggle flex items-center justify-between rounded-lg border border-[#244540] px-3 py-2 text-sm font-semibold text-slate-200 transition-colors hover:border-primary hover:text-primary"
+        >
+          Theme
+          <span class="inline-flex items-center gap-1 font-bold">
+            {{ currentTheme() === 'dark' ? 'Dark' : 'Light' }}
+            <span class="material-symbols-outlined text-[18px]">{{ currentTheme() === 'dark' ? 'dark_mode' : 'light_mode' }}</span>
+          </span>
+        </button>
+
         @for (link of navigationLinks; track link.path) {
           <a
             (click)="toggleMenu()"
             [routerLink]="link.path"
-            routerLinkActive="bg-primary/10 text-primary"
-            class="rounded-lg px-3 py-2 text-sm font-semibold text-slate-300 transition-colors hover:bg-[#133330] hover:text-slate-100"
+            routerLinkActive="mobile-nav-link-active"
+            class="mobile-nav-link rounded-lg px-3 py-2 text-sm font-semibold text-slate-300 transition-colors hover:bg-[#133330] hover:text-slate-100"
           >
             {{ link.label }}
           </a>

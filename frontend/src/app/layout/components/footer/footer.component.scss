@@ -14,3 +14,18 @@
 a:hover {
   text-decoration: none;
 }
+
+:host-context(.theme-light) .footer-bar {
+  border-color: #d3e5df !important;
+  background: #f7fcfa !important;
+}
+
+:host-context(.theme-light) .footer-meta,
+:host-context(.theme-light) .footer-links,
+:host-context(.theme-light) .footer-link {
+  color: #567a72 !important;
+}
+
+:host-context(.theme-light) .footer-link:hover {
+  color: #0f8875 !important;
+}
