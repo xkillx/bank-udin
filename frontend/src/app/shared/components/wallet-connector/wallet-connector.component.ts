@@ -1,7 +1,6 @@
-import { Component, inject, computed } from '@angular/core';
+import { Component, inject } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { WalletService } from '@core/services/wallet/wallet.service';
-import { Web3Service } from '@core/services/web3/web3.service';
 
 @Component({
   selector: 'app-wallet-connector',
@@ -12,7 +11,6 @@ import { Web3Service } from '@core/services/web3/web3.service';
 })
 export class WalletConnectorComponent {
   private walletService = inject(WalletService);
-  private web3Service = inject(Web3Service);
 
   readonly isConnected = this.walletService.isConnected;
   readonly displayName = this.walletService.displayName;

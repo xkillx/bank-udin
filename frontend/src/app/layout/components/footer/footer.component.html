@@ -1,67 +1,14 @@
-<footer class="bg-background-card border-t border-gray-800 mt-auto">
-  <div class="container mx-auto px-4 py-8">
-    <div class="grid grid-cols-1 md:grid-cols-3 gap-8">
-      <!-- About -->
-      <div>
-        <h3 class="text-lg font-semibold mb-4 text-text-primary">Bank Udin</h3>
-        <p class="text-text-secondary text-sm">
-          An educational Web3 Sharia Banking simulation platform. Learn blockchain development
-          while exploring Islamic finance principles.
-        </p>
-      </div>
-
-      <!-- Quick Links -->
-      <div>
-        <h3 class="text-lg font-semibold mb-4 text-text-primary">Quick Links</h3>
-        <ul class="space-y-2">
-          <li>
-            <a routerLink="/dashboard" class="text-text-secondary hover:text-primary transition-colors text-sm">
-              Dashboard
-            </a>
-          </li>
-          <li>
-            <a routerLink="/learn" class="text-text-secondary hover:text-primary transition-colors text-sm">
-              How It Works
-            </a>
-          </li>
-          <li>
-            <a routerLink="/about" class="text-text-secondary hover:text-primary transition-colors text-sm">
-              About Project
-            </a>
-          </li>
-        </ul>
-      </div>
-
-      <!-- Resources -->
-      <div>
-        <h3 class="text-lg font-semibold mb-4 text-text-primary">Resources</h3>
-        <ul class="space-y-2">
-          <li>
-            <a href="https://docs.ethers.org" target="_blank" rel="noopener noreferrer" class="text-text-secondary hover:text-primary transition-colors text-sm">
-              ethers.js Docs
-            </a>
-          </li>
-          <li>
-            <a href="https://polygon.technology" target="_blank" rel="noopener noreferrer" class="text-text-secondary hover:text-primary transition-colors text-sm">
-              Polygon Network
-            </a>
-          </li>
-          <li>
-            <a href="https://amoy.polygonscan.com" target="_blank" rel="noopener noreferrer" class="text-text-secondary hover:text-primary transition-colors text-sm">
-              Polygon Amoy Explorer
-            </a>
-          </li>
-        </ul>
-      </div>
+<footer class="mt-auto w-full border-t border-[#1e3a36] bg-[#091a18]">
+  <div class="mx-auto flex w-full max-w-7xl flex-col items-center justify-between gap-4 px-4 py-7 md:flex-row md:px-8">
+    <div class="flex items-center gap-2 text-slate-500">
+      <span class="material-symbols-outlined text-primary">toll</span>
+      <p class="text-xs md:text-sm">© {{ currentYear }} Bank Udin. Empowering the Ummah via Web3.</p>
     </div>
 
-    <div class="border-t border-gray-800 mt-8 pt-8 text-center">
-      <p class="text-text-secondary text-sm">
-        © {{ currentYear }} Bank Udin. Educational project for learning purposes only.
-      </p>
-      <p class="text-text-muted text-xs mt-2">
-        Built with Angular v19 • ethers.js v6 • Tailwind CSS • Polygon
-      </p>
+    <div class="flex items-center gap-5 text-xs font-medium text-slate-500 md:text-sm">
+      <a class="transition-colors hover:text-primary" href="#">Terms of Service</a>
+      <a class="transition-colors hover:text-primary" href="#">Privacy Policy</a>
+      <a class="transition-colors hover:text-primary" href="#">Fatwa & Compliance</a>
     </div>
   </div>
 </footer>

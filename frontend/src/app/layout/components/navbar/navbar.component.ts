@@ -1,6 +1,6 @@
-import { Component, inject } from '@angular/core';
+import { Component } from '@angular/core';
 import { CommonModule } from '@angular/common';
-import { Router, RouterLink, RouterLinkActive } from '@angular/router';
+import { RouterLink, RouterLinkActive } from '@angular/router';
 import { WalletConnectorComponent } from '@shared/components/wallet-connector/wallet-connector.component';
 
 @Component({
@@ -11,17 +11,15 @@ import { WalletConnectorComponent } from '@shared/components/wallet-connector/wa
   styleUrls: ['./navbar.component.scss'],
 })
 export class NavbarComponent {
-  private router = inject(Router);
-
-  readonly isMenuOpen = false;
+  isMenuOpen = false;
 
   navigationLinks = [
-    { path: '/dashboard', label: 'Dashboard' },
-    { path: '/learn', label: 'How It Works' },
+    { path: '/dashboard', label: 'Home' },
+    { path: '/learn', label: 'Learn' },
     { path: '/about', label: 'About' },
   ];
 
   toggleMenu(): void {
-    // For mobile menu - to be implemented
+    this.isMenuOpen = !this.isMenuOpen;
   }
 }

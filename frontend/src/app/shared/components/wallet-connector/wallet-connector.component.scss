@@ -2,6 +2,14 @@
   display: inline-block;
 }
 
+.material-symbols-outlined {
+  font-variation-settings:
+    'FILL' 0,
+    'wght' 600,
+    'GRAD' 0,
+    'opsz' 24;
+}
+
 button {
   font-family: inherit;
 
@@ -9,4 +17,11 @@ button {
     outline: none;
     box-shadow: 0 0 0 2px rgba(16, 185, 129, 0.5);
   }
+}
+
+.address-truncate {
+  max-width: 130px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }

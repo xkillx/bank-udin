@@ -3,10 +3,14 @@
   width: 100%;
 }
 
-a {
-  font-family: inherit;
+.material-symbols-outlined {
+  font-variation-settings:
+    'FILL' 0,
+    'wght' 650,
+    'GRAD' 0,
+    'opsz' 24;
+}
 
-  &:hover {
-    text-decoration: none;
-  }
+a:hover {
+  text-decoration: none;
 }

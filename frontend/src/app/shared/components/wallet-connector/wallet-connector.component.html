@@ -1,57 +1,67 @@
-<button
-  *ngIf="!isConnected()"
-  (click)="connect()"
-  [disabled]="isConnecting()"
-  class="btn-primary"
->
-  @if (isConnecting()) {
-    <span class="loading-spinner inline-block w-4 h-4 mr-2"></span>
-    Connecting...
-  } @else {
-    Connect Wallet
-  }
-</button>
+@if (!isConnected()) {
+  <button
+    (click)="connect()"
+    [disabled]="isConnecting()"
+    class="flex items-center gap-2 rounded-xl border border-primary/35 bg-primary px-4 py-2 text-sm font-black text-[#06221e] transition-all hover:scale-[1.02] hover:bg-primary-light disabled:cursor-not-allowed disabled:opacity-60"
+  >
+    @if (isConnecting()) {
+      <span class="loading-spinner inline-block h-4 w-4"></span>
+      Connecting...
+    } @else {
+      <span class="material-symbols-outlined text-[16px]">account_balance_wallet</span>
+      Connect Wallet
+    }
+  </button>
+}
 
 @if (isConnected()) {
-  <div class="flex items-center gap-3">
-    @if (!isCorrectNetwork()) {
-      <div class="text-xs text-status-warning bg-status-warning/10 px-2 py-1 rounded">
-        ⚠️ Wrong Network
-      </div>
-    }
+  <div class="relative flex items-center gap-2">
+    <button
+      class="hidden items-center gap-1 rounded-xl border border-[#2a4540] bg-[#203735] px-4 py-2 text-xs font-bold text-slate-100 transition-colors hover:border-primary lg:flex"
+      type="button"
+    >
+      <span class="material-symbols-outlined text-sm">water_drop</span>
+      Claim 100 UDIN
+    </button>
 
-    <div class="relative group">
-      <button class="flex items-center gap-2 bg-background-card border border-gray-700 hover:border-primary rounded-lg px-4 py-2 transition-all">
-        <span class="address-truncate text-sm">{{ displayName() }}</span>
-        <svg class="w-4 h-4 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7" />
-        </svg>
+    <div class="group relative">
+      <button
+        class="flex items-center gap-2 rounded-xl border border-primary/30 bg-primary px-3 py-2 text-sm font-black text-[#06221e] transition-all hover:brightness-105"
+      >
+        <span class="material-symbols-outlined text-base">account_balance_wallet</span>
+        <span class="address-truncate max-w-[118px]">{{ displayName() }}</span>
+        <span class="inline-flex size-5 items-center justify-center rounded-full bg-[#06221e] text-primary">
+          <span class="material-symbols-outlined text-[13px]">polyline</span>
+        </span>
       </button>
 
-      <!-- Dropdown menu -->
-      <div class="absolute right-0 mt-2 w-48 bg-background-card border border-gray-700 rounded-lg shadow-xl opacity-0 invisible group-hover:opacity-100 group-hover:visible transition-all z-50">
-        <div class="py-2">
-          <div class="px-4 py-2 border-b border-gray-700">
-            <p class="text-xs text-text-secondary">Connected as</p>
-            <p class="text-sm font-medium address-truncate mt-1">{{ displayName() }}</p>
-          </div>
-
-          <a
-            [attr.href]="'https://amoy.polygonscan.com/address/' + displayName()"
-            target="_blank"
-            rel="noopener noreferrer"
-            class="block px-4 py-2 text-sm hover:bg-background-lighter transition-colors"
-          >
-            View on Explorer
-          </a>
-
-          <button
-            (click)="disconnect()"
-            class="w-full text-left px-4 py-2 text-sm text-status-error hover:bg-background-lighter transition-colors"
-          >
-            Disconnect
-          </button>
+      <div class="invisible absolute right-0 z-50 mt-2 w-56 rounded-xl border border-[#31504a] bg-[#112a27] opacity-0 shadow-2xl transition-all group-hover:visible group-hover:opacity-100">
+        <div class="border-b border-[#234340] px-4 py-3">
+          <p class="text-[11px] uppercase tracking-wider text-slate-400">Wallet</p>
+          <p class="address-truncate mt-1 text-sm font-semibold text-slate-100">{{ displayName() }}</p>
         </div>
+
+        @if (!isCorrectNetwork()) {
+          <div class="mx-3 mt-3 rounded-lg border border-yellow-500/35 bg-yellow-500/10 px-3 py-2 text-[11px] font-bold text-yellow-300">
+            Wrong network detected
+          </div>
+        }
+
+        <a
+          [attr.href]="'https://amoy.polygonscan.com/address/' + displayName()"
+          target="_blank"
+          rel="noopener noreferrer"
+          class="mt-2 block px-4 py-2 text-sm text-slate-200 transition-colors hover:bg-[#1b3a36]"
+        >
+          View on Explorer
+        </a>
+
+        <button
+          (click)="disconnect()"
+          class="w-full px-4 py-2 text-left text-sm font-semibold text-red-300 transition-colors hover:bg-[#1b3a36]"
+        >
+          Disconnect
+        </button>
       </div>
     </div>
   </div>

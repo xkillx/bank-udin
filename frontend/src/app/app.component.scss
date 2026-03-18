@@ -4,5 +4,12 @@
 }
 
 main {
-  min-height: calc(100vh - 64px - 200px); // viewport - navbar - footer
+  min-height: 0;
+}
+
+.app-shell {
+  background:
+    radial-gradient(circle at 15% 5%, rgba(19, 236, 207, 0.09), transparent 35%),
+    radial-gradient(circle at 85% 85%, rgba(243, 179, 50, 0.05), transparent 42%),
+    #071816;
 }
