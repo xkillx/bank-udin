@@ -1,0 +1,58 @@
+<button
+  *ngIf="!isConnected()"
+  (click)="connect()"
+  [disabled]="isConnecting()"
+  class="btn-primary"
+>
+  @if (isConnecting()) {
+    <span class="loading-spinner inline-block w-4 h-4 mr-2"></span>
+    Connecting...
+  } @else {
+    Connect Wallet
+  }
+</button>
+
+@if (isConnected()) {
+  <div class="flex items-center gap-3">
+    @if (!isCorrectNetwork()) {
+      <div class="text-xs text-status-warning bg-status-warning/10 px-2 py-1 rounded">
+        ⚠️ Wrong Network
+      </div>
+    }
+
+    <div class="relative group">
+      <button class="flex items-center gap-2 bg-background-card border border-gray-700 hover:border-primary rounded-lg px-4 py-2 transition-all">
+        <span class="address-truncate text-sm">{{ displayName() }}</span>
+        <svg class="w-4 h-4 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7" />
+        </svg>
+      </button>
+
+      <!-- Dropdown menu -->
+      <div class="absolute right-0 mt-2 w-48 bg-background-card border border-gray-700 rounded-lg shadow-xl opacity-0 invisible group-hover:opacity-100 group-hover:visible transition-all z-50">
+        <div class="py-2">
+          <div class="px-4 py-2 border-b border-gray-700">
+            <p class="text-xs text-text-secondary">Connected as</p>
+            <p class="text-sm font-medium address-truncate mt-1">{{ displayName() }}</p>
+          </div>
+
+          <a
+            [attr.href]="'https://amoy.polygonscan.com/address/' + displayName()"
+            target="_blank"
+            rel="noopener noreferrer"
+            class="block px-4 py-2 text-sm hover:bg-background-lighter transition-colors"
+          >
+            View on Explorer
+          </a>
+
+          <button
+            (click)="disconnect()"
+            class="w-full text-left px-4 py-2 text-sm text-status-error hover:bg-background-lighter transition-colors"
+          >
+            Disconnect
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+}

@@ -1,0 +1,8 @@
+:host {
+  display: block;
+  width: 100%;
+}
+
+main {
+  min-height: calc(100vh - 64px - 200px); // viewport - navbar - footer
+}

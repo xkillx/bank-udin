@@ -1,0 +1,12 @@
+:host {
+  display: inline-block;
+}
+
+button {
+  font-family: inherit;
+
+  &:focus {
+    outline: none;
+    box-shadow: 0 0 0 2px rgba(16, 185, 129, 0.5);
+  }
+}

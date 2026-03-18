@@ -1,0 +1,44 @@
+<nav class="bg-background-card border-b border-gray-800 sticky top-0 z-50">
+  <div class="container mx-auto px-4">
+    <div class="flex items-center justify-between h-16">
+      <!-- Logo -->
+      <div class="flex items-center gap-2">
+        <a routerLink="/dashboard" class="flex items-center gap-2 group">
+          <div class="w-10 h-10 bg-gradient-to-br from-primary to-primary-dark rounded-lg flex items-center justify-center shadow-lg group-hover:shadow-glow transition-all">
+            <span class="text-white font-bold text-xl">BU</span>
+          </div>
+          <span class="text-xl font-semibold text-text-primary hidden sm:block">Bank Udin</span>
+        </a>
+      </div>
+
+      <!-- Desktop Navigation -->
+      <div class="hidden md:flex items-center gap-6">
+        @for (link of navigationLinks; track link.path) {
+          <a
+            [routerLink]="link.path"
+            routerLinkActive="text-primary"
+            [routerLinkActiveOptions]="{ exact: false }"
+            class="text-text-secondary hover:text-text-primary transition-colors font-medium"
+          >
+            {{ link.label }}
+          </a>
+        }
+      </div>
+
+      <!-- Wallet Connector -->
+      <div class="flex items-center gap-4">
+        <app-wallet-connector></app-wallet-connector>
+
+        <!-- Mobile menu button -->
+        <button
+          (click)="toggleMenu()"
+          class="md:hidden p-2 rounded-lg hover:bg-background-lighter transition-colors"
+        >
+          <svg class="w-6 h-6 text-text-primary" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16" />
+          </svg>
+        </button>
+      </div>
+    </div>
+  </div>
+</nav>

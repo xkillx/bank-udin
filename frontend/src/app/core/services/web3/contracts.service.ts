@@ -1,0 +1,438 @@
+import { inject, Injectable, signal } from '@angular/core';
+import { BrowserProvider, Contract, formatUnits, parseUnits } from 'ethers';
+import { environment } from '../../../../environments/environment';
+import { Web3Service } from './web3.service';
+import type {
+  UDINTokenContract,
+  BankContract,
+  InvestmentPoolContract,
+  ContractAddresses,
+} from './contracts.interface';
+
+@Injectable({
+  providedIn: 'root',
+})
+export class ContractsService {
+  private web3Service = inject(Web3Service);
+
+  private udinTokenContract: Contract | null = null;
+  private bankContract: Contract | null = null;
+  private investmentPoolContract: Contract | null = null;
+
+  // Loading states
+  readonly isLoading = signal(false);
+  readonly error = signal<string | null>(null);
+
+  constructor() {
+    this.initializeContracts();
+  }
+
+  /**
+   * Initialize contract instances
+   */
+  private async initializeContracts(): Promise<void> {
+    const provider = this.web3Service.getProvider();
+    if (!provider) {
+      console.warn('No provider available, contracts not initialized');
+      return;
+    }
+
+    try {
+      // Load ABI files
+      const [
+        udinTokenABI,
+        bankABI,
+        investmentPoolABI,
+      ] = await Promise.all([
+        fetch('/contracts-abi/UDINToken.json').then(res => res.json()),
+        fetch('/contracts-abi/Bank.json').then(res => res.json()),
+        fetch('/contracts-abi/InvestmentPool.json').then(res => res.json()),
+      ]);
+
+      const signer = await provider.getSigner();
+
+      // Initialize contract instances
+      this.udinTokenContract = new Contract(
+        environment.contracts.udinToken,
+        udinTokenABI,
+        signer
+      );
+
+      this.bankContract = new Contract(
+        environment.contracts.bank,
+        bankABI,
+        signer
+      );
+
+      this.investmentPoolContract = new Contract(
+        environment.contracts.investmentPool,
+        investmentPoolABI,
+        signer
+      );
+    } catch (error) {
+      console.error('Error initializing contracts:', error);
+      this.error.set('Failed to initialize contracts');
+    }
+  }
+
+  // ==================== UDIN Token Methods ====================
+
+  /**
+   * Claim UDIN tokens from faucet
+   */
+  async claimFromFaucet(): Promise<void> {
+    if (!this.udinTokenContract) {
+      throw new Error('Token contract not initialized');
+    }
+
+    this.isLoading.set(true);
+    this.error.set(null);
+
+    try {
+      const tx = await (this.udinTokenContract as any).faucet();
+      await tx.wait();
+    } catch (error: any) {
+      this.error.set(error.message || 'Failed to claim from faucet');
+      throw error;
+    } finally {
+      this.isLoading.set(false);
+    }
+  }
+
+  /**
+   * Get UDIN token balance
+   */
+  async getTokenBalance(address: string): Promise<string> {
+    if (!this.udinTokenContract) {
+      throw new Error('Token contract not initialized');
+    }
+
+    try {
+      const balance = await (this.udinTokenContract as any).balanceOf(address);
+      return formatUnits(balance, 18);
+    } catch (error) {
+      console.error('Error getting token balance:', error);
+      return '0';
+    }
+  }
+
+  /**
+   * Transfer UDIN tokens
+   */
+  async transferTokens(to: string, amount: string): Promise<void> {
+    if (!this.udinTokenContract) {
+      throw new Error('Token contract not initialized');
+    }
+
+    this.isLoading.set(true);
+    this.error.set(null);
+
+    try {
+      const amountWei = parseUnits(amount, 18);
+      const tx = await (this.udinTokenContract as any).transfer(to, amountWei);
+      await tx.wait();
+    } catch (error: any) {
+      this.error.set(error.message || 'Transfer failed');
+      throw error;
+    } finally {
+      this.isLoading.set(false);
+    }
+  }
+
+  /**
+   * Approve tokens for spending
+   */
+  async approveTokens(spender: string, amount: string): Promise<void> {
+    if (!this.udinTokenContract) {
+      throw new Error('Token contract not initialized');
+    }
+
+    this.isLoading.set(true);
+    this.error.set(null);
+
+    try {
+      const amountWei = parseUnits(amount, 18);
+      const tx = await (this.udinTokenContract as any).approve(spender, amountWei);
+      await tx.wait();
+    } catch (error: any) {
+      this.error.set(error.message || 'Approval failed');
+      throw error;
+    } finally {
+      this.isLoading.set(false);
+    }
+  }
+
+  // ==================== Bank Methods ====================
+
+  /**
+   * Deposit UDIN to Bank contract
+   */
+  async depositToBank(amount: string): Promise<void> {
+    if (!this.bankContract || !this.udinTokenContract) {
+      throw new Error('Contracts not initialized');
+    }
+
+    this.isLoading.set(true);
+    this.error.set(null);
+
+    try {
+      // First approve the bank contract to spend tokens
+      const amountWei = parseUnits(amount, 18);
+      const bankAddress = environment.contracts.bank;
+
+      const approveTx = await (this.udinTokenContract as any).approve(bankAddress, amountWei);
+      await approveTx.wait();
+
+      // Then deposit
+      const depositTx = await (this.bankContract as any).deposit(amountWei);
+      await depositTx.wait();
+    } catch (error: any) {
+      this.error.set(error.message || 'Deposit failed');
+      throw error;
+    } finally {
+      this.isLoading.set(false);
+    }
+  }
+
+  /**
+   * Withdraw UDIN from Bank contract
+   */
+  async withdrawFromBank(amount: string): Promise<void> {
+    if (!this.bankContract) {
+      throw new Error('Bank contract not initialized');
+    }
+
+    this.isLoading.set(true);
+    this.error.set(null);
+
+    try {
+      const amountWei = parseUnits(amount, 18);
+      const tx = await (this.bankContract as any).withdraw(amountWei);
+      await tx.wait();
+    } catch (error: any) {
+      this.error.set(error.message || 'Withdrawal failed');
+      throw error;
+    } finally {
+      this.isLoading.set(false);
+    }
+  }
+
+  /**
+   * Get bank balance
+   */
+  async getBankBalance(address: string): Promise<string> {
+    if (!this.bankContract) {
+      throw new Error('Bank contract not initialized');
+    }
+
+    try {
+      const balance = await (this.bankContract as any).getBalance(address);
+      return formatUnits(balance, 18);
+    } catch (error) {
+      console.error('Error getting bank balance:', error);
+      return '0';
+    }
+  }
+
+  /**
+   * Get daily withdrawn amount
+   */
+  async getDailyWithdrawn(address: string): Promise<string> {
+    if (!this.bankContract) {
+      throw new Error('Bank contract not initialized');
+    }
+
+    try {
+      const amount = await (this.bankContract as any).getDailyWithdrawn(address);
+      return formatUnits(amount, 18);
+    } catch (error) {
+      console.error('Error getting daily withdrawn:', error);
+      return '0';
+    }
+  }
+
+  // ==================== Investment Pool Methods ====================
+
+  /**
+   * Stake UDIN in investment pool
+   */
+  async stakeTokens(amount: string): Promise<void> {
+    if (!this.investmentPoolContract || !this.udinTokenContract) {
+      throw new Error('Contracts not initialized');
+    }
+
+    this.isLoading.set(true);
+    this.error.set(null);
+
+    try {
+      // First approve the pool contract to spend tokens
+      const amountWei = parseUnits(amount, 18);
+      const poolAddress = environment.contracts.investmentPool;
+
+      const approveTx = await (this.udinTokenContract as any).approve(poolAddress, amountWei);
+      await approveTx.wait();
+
+      // Then stake
+      const stakeTx = await (this.investmentPoolContract as any).stake(amountWei);
+      await stakeTx.wait();
+    } catch (error: any) {
+      this.error.set(error.message || 'Staking failed');
+      throw error;
+    } finally {
+      this.isLoading.set(false);
+    }
+  }
+
+  /**
+   * Unstake UDIN from investment pool
+   */
+  async unstakeTokens(amount: string): Promise<void> {
+    if (!this.investmentPoolContract) {
+      throw new Error('Pool contract not initialized');
+    }
+
+    this.isLoading.set(true);
+    this.error.set(null);
+
+    try {
+      const amountWei = parseUnits(amount, 18);
+      const tx = await (this.investmentPoolContract as any).unstake(amountWei);
+      await tx.wait();
+    } catch (error: any) {
+      this.error.set(error.message || 'Unstaking failed');
+      throw error;
+    } finally {
+      this.isLoading.set(false);
+    }
+  }
+
+  /**
+   * Claim profits from investment pool
+   */
+  async claimProfits(): Promise<void> {
+    if (!this.investmentPoolContract) {
+      throw new Error('Pool contract not initialized');
+    }
+
+    this.isLoading.set(true);
+    this.error.set(null);
+
+    try {
+      const tx = await (this.investmentPoolContract as any).claimProfit();
+      await tx.wait();
+    } catch (error: any) {
+      this.error.set(error.message || 'Claim failed');
+      throw error;
+    } finally {
+      this.isLoading.set(false);
+    }
+  }
+
+  /**
+   * Get staked amount
+   */
+  async getStakedAmount(address: string): Promise<string> {
+    if (!this.investmentPoolContract) {
+      throw new Error('Pool contract not initialized');
+    }
+
+    try {
+      const amount = await (this.investmentPoolContract as any).getUserStaked(address);
+      return formatUnits(amount, 18);
+    } catch (error) {
+      console.error('Error getting staked amount:', error);
+      return '0';
+    }
+  }
+
+  /**
+   * Get available profits
+   */
+  async getAvailableProfits(address: string): Promise<string> {
+    if (!this.investmentPoolContract) {
+      throw new Error('Pool contract not initialized');
+    }
+
+    try {
+      const profit = await (this.investmentPoolContract as any).getUserProfit(address);
+      return formatUnits(profit, 18);
+    } catch (error) {
+      console.error('Error getting profits:', error);
+      return '0';
+    }
+  }
+
+  /**
+   * Get pool share percentage
+   */
+  async getPoolShare(address: string): Promise<number> {
+    if (!this.investmentPoolContract) {
+      throw new Error('Pool contract not initialized');
+    }
+
+    try {
+      const share = await (this.investmentPoolContract as any).getUserShare(address);
+      return Number(share);
+    } catch (error) {
+      console.error('Error getting pool share:', error);
+      return 0;
+    }
+  }
+
+  /**
+   * Get total pool statistics
+   */
+  async getPoolStats(): Promise<{
+    totalStaked: string;
+    totalProfit: string;
+  }> {
+    if (!this.investmentPoolContract) {
+      throw new Error('Pool contract not initialized');
+    }
+
+    try {
+      const [totalStaked, totalProfit] = await Promise.all([
+        this.investmentPoolContract['getTotalStaked'](),
+        this.investmentPoolContract['getTotalProfit'](),
+      ]);
+
+      return {
+        totalStaked: formatUnits(totalStaked, 18),
+        totalProfit: formatUnits(totalProfit, 18),
+      };
+    } catch (error) {
+      console.error('Error getting pool stats:', error);
+      return {
+        totalStaked: '0',
+        totalProfit: '0',
+      };
+    }
+  }
+
+  // ==================== Utility Methods ====================
+
+  /**
+   * Get all contract addresses
+   */
+  getContractAddresses(): ContractAddresses {
+    return environment.contracts;
+  }
+
+  /**
+   * Check if contracts are initialized
+   */
+  areContractsInitialized(): boolean {
+    return !!(
+      this.udinTokenContract &&
+      this.bankContract &&
+      this.investmentPoolContract
+    );
+  }
+
+  /**
+   * Reinitialize contracts (useful after wallet connection)
+   */
+  async reinitializeContracts(): Promise<void> {
+    await this.initializeContracts();
+  }
+}
