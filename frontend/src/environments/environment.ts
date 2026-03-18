@@ -11,7 +11,7 @@ export const environment = {
     investmentPool: '0x0000000000000000000000000000000000000000',
   },
   blockExplorer: 'https://amoy.polygonscan.com',
-  chainId: 80001, // Polygon Amoy testnet
+  chainId: 80002, // Polygon Amoy testnet (updated official Chain ID)
   faucet: {
     claimAmount: 100, // UDIN tokens per claim
     cooldownMinutes: 1440, // 24 hours

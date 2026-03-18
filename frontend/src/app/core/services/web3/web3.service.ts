@@ -3,6 +3,7 @@ import { BrowserProvider, JsonRpcSigner } from 'ethers';
 import { fromEvent, Observable } from 'rxjs';
 import { filter } from 'rxjs/operators';
 import { environment } from '../../../../environments/environment';
+import { NotificationService } from '../notifications/notification.service';
 
 export interface WalletConnectionState {
   isConnected: boolean;
@@ -12,12 +13,30 @@ export interface WalletConnectionState {
   error: string | null;
 }
 
+// MetaMask error codes
+export enum WalletErrorCode {
+  USER_REJECTED = 4001,
+  UNAUTHORIZED = 4100,
+  UNSUPPORTED_METHOD = 4200,
+  DISCONNECTED = 4900,
+  CHAIN_DISCONNECTED = 4901,
+}
+
+export const WALLET_ERROR_MESSAGES: Record<number, string> = {
+  [WalletErrorCode.USER_REJECTED]: 'Connection request was rejected. Please approve the connection in your wallet.',
+  [WalletErrorCode.UNAUTHORIZED]: 'Please unlock your wallet and try again.',
+  [WalletErrorCode.UNSUPPORTED_METHOD]: 'Your wallet does not support this action. Please try using MetaMask.',
+  [WalletErrorCode.DISCONNECTED]: 'Wallet disconnected. Please reconnect to continue.',
+  [WalletErrorCode.CHAIN_DISCONNECTED]: 'Network disconnected. Please check your internet connection.',
+};
+
 @Injectable({
   providedIn: 'root',
 })
 export class Web3Service {
   private provider: BrowserProvider | null = null;
   private signer: JsonRpcSigner | null = null;
+  private notificationService = inject(NotificationService);
 
   // Signals for reactive state management
   readonly connectionState = signal<WalletConnectionState>({
@@ -30,9 +49,13 @@ export class Web3Service {
 
   readonly isConnecting = signal(false);
 
+  private readonly STORAGE_KEY = 'bank-udin:last-connected';
+  private readonly RECONNECT_DURATION_MS = 24 * 60 * 60 * 1000; // 24 hours
+
   constructor() {
     this.checkExistingConnection();
     this.setupEventListeners();
+    this.attemptAutoReconnect();
   }
 
   /**
@@ -57,10 +80,67 @@ export class Web3Service {
             isCorrectNetwork: Number(network.chainId) === environment.chainId,
             error: null,
           });
+
+          // Save to localStorage
+          this.saveConnectionToStorage(address);
         }
       } catch (error) {
         console.error('Error checking existing connection:', error);
       }
+    }
+  }
+
+  /**
+   * Attempt to auto-reconnect from localStorage
+   */
+  private attemptAutoReconnect(): void {
+    if (typeof window === 'undefined') {
+      return;
+    }
+
+    try {
+      const stored = localStorage.getItem(this.STORAGE_KEY);
+      if (!stored) {
+        return;
+      }
+
+      const { address, timestamp } = JSON.parse(stored);
+      const hoursSince = Date.now() - timestamp;
+
+      // Only auto-reconnect if within 24 hours
+      if (hoursSince < this.RECONNECT_DURATION_MS) {
+        // Silently attempt to reconnect
+        this.connect().catch(() => {
+          // Silent fail - user can connect manually
+          console.log('Auto-reconnect failed, awaiting manual connection');
+        });
+      } else {
+        // Clear old connection data
+        localStorage.removeItem(this.STORAGE_KEY);
+      }
+    } catch (error) {
+      console.error('Error during auto-reconnect:', error);
+    }
+  }
+
+  /**
+   * Save connection info to localStorage
+   */
+  private saveConnectionToStorage(address: string): void {
+    if (typeof window === 'undefined') {
+      return;
+    }
+
+    try {
+      localStorage.setItem(
+        this.STORAGE_KEY,
+        JSON.stringify({
+          address,
+          timestamp: Date.now(),
+        })
+      );
+    } catch (error) {
+      console.error('Error saving connection to storage:', error);
     }
   }
 
@@ -84,8 +164,9 @@ export class Web3Service {
     });
 
     // Listen for chain changes
-    ethereum.on('chainChanged', () => {
-      window.location.reload();
+    ethereum.on('chainChanged', async () => {
+      // Update connection state instead of reloading
+      await this.updateConnectionState();
     });
 
     // Listen for disconnect
@@ -99,9 +180,11 @@ export class Web3Service {
    */
   async connect(): Promise<void> {
     if (typeof window === 'undefined' || !(window as any).ethereum) {
+      const errorMsg = 'No Web3 wallet detected. Please install MetaMask or another Web3 wallet.';
+      this.notificationService.error(errorMsg);
       this.connectionState.update((state) => ({
         ...state,
-        error: 'No Web3 wallet detected. Please install MetaMask or another Web3 wallet.',
+        error: errorMsg,
       }));
       throw new Error('No Web3 wallet found');
     }
@@ -126,15 +209,23 @@ export class Web3Service {
         error: null,
       });
 
+      // Save connection to localStorage for auto-reconnect
+      this.saveConnectionToStorage(address);
+
+      // Show success notification
+      this.notificationService.success('Wallet connected successfully!');
+
       // Switch to correct network if needed
       if (chainId !== environment.chainId) {
         await this.switchNetwork(environment.chainId);
       }
     } catch (error: any) {
       console.error('Error connecting wallet:', error);
+      const userMessage = this.getErrorMessage(error);
+      this.notificationService.error(userMessage);
       this.connectionState.update((state) => ({
         ...state,
-        error: error.message || 'Failed to connect wallet',
+        error: userMessage,
       }));
       throw error;
     } finally {
@@ -143,11 +234,37 @@ export class Web3Service {
   }
 
   /**
+   * Get user-friendly error message from wallet error
+   */
+  private getErrorMessage(error: any): string {
+    // Check if it's a known MetaMask error code
+    if (error.code && WALLET_ERROR_MESSAGES[error.code]) {
+      return WALLET_ERROR_MESSAGES[error.code];
+    }
+
+    // Handle specific error messages
+    if (error.message?.includes('user rejected')) {
+      return WALLET_ERROR_MESSAGES[WalletErrorCode.USER_REJECTED];
+    }
+
+    if (error.message?.includes('already processing')) {
+      return 'Please wait for the previous request to complete.';
+    }
+
+    // Default error message
+    return error.message || 'Failed to connect wallet. Please try again.';
+  }
+
+  /**
    * Disconnect wallet
    */
   disconnect(): void {
     this.provider = null;
     this.signer = null;
+
+    // Clear localStorage
+    localStorage.removeItem('bank-udin:last-connected');
+
     this.connectionState.set({
       isConnected: false,
       address: null,
@@ -155,6 +272,8 @@ export class Web3Service {
       isCorrectNetwork: false,
       error: null,
     });
+
+    this.notificationService.info('Wallet disconnected');
   }
 
   /**
@@ -166,14 +285,34 @@ export class Web3Service {
     }
 
     try {
+      this.notificationService.info('Switching to Polygon Amoy testnet...');
       await this.provider.send('wallet_switchEthereumChain', [
         { chainId: `0x${targetChainId.toString(16)}` },
       ]);
+      this.notificationService.success('Switched to Polygon Amoy testnet!');
     } catch (error: any) {
-      // If network doesn't exist in wallet, add it
+      // If network doesn't exist in wallet, add it then switch
       if (error.code === 4902) {
+        this.notificationService.info('Adding Polygon Amoy testnet to your wallet...');
         await this.addNetwork(targetChainId);
+
+        // Try switching again after adding
+        try {
+          await this.provider.send('wallet_switchEthereumChain', [
+            { chainId: `0x${targetChainId.toString(16)}` },
+          ]);
+          this.notificationService.success('Switched to Polygon Amoy testnet!');
+        } catch (switchError: any) {
+          // User might have rejected the switch prompt
+          if (switchError.code === 4001) {
+            this.notificationService.warning('Network switch was rejected. Please switch manually to Polygon Amoy.');
+          } else {
+            this.notificationService.error('Failed to switch after adding network. Please try manually.');
+          }
+          throw switchError;
+        }
       } else {
+        this.notificationService.error('Failed to switch network. Please try manually.');
         throw error;
       }
     }
@@ -199,7 +338,15 @@ export class Web3Service {
       blockExplorerUrls: [environment.blockExplorer],
     };
 
-    await this.provider.send('wallet_addEthereumChain', [networkParams]);
+    try {
+      await this.provider.send('wallet_addEthereumChain', [networkParams]);
+    } catch (error: any) {
+      // User rejected the add network request
+      if (error.code === 4001) {
+        this.notificationService.warning('Network addition was rejected. Please add Polygon Amoy manually.');
+      }
+      throw error;
+    }
   }
 
   /**

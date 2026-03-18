@@ -26,6 +26,23 @@ button {
   white-space: nowrap;
 }
 
+.loading-spinner {
+  display: inline-block;
+
+  &.animate-spin {
+    animation: spin 1s linear infinite;
+  }
+}
+
+@keyframes spin {
+  from {
+    transform: rotate(0deg);
+  }
+  to {
+    transform: rotate(360deg);
+  }
+}
+
 :host-context(.theme-light) .wallet-claim-btn {
   border-color: #c6ddd6 !important;
   background: #ecf7f2 !important;
