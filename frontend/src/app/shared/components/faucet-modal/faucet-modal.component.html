@@ -1,0 +1,80 @@
+@if (isOpen()) {
+  <div class="modal-backdrop" (click)="close()"></div>
+  <div class="modal-container">
+    <div class="faucet-modal">
+      <div class="modal-header">
+        <h2 class="modal-title">
+          <span class="material-symbols-outlined">water_drop</span>
+          Quick Faucet
+        </h2>
+        <button class="close-btn" (click)="close()" aria-label="Close modal">
+          <span class="material-symbols-outlined">close</span>
+        </button>
+      </div>
+
+      <div class="modal-body">
+        <p class="modal-description">
+          Claim 100 UDIN tokens to start using Bank Udin
+        </p>
+
+        @if (lastTxHash()) {
+          <div class="success-banner">
+            <span class="material-symbols-outlined">check_circle</span>
+            <span>Successfully claimed 100 UDIN!</span>
+          </div>
+        }
+
+        <div class="faucet-stats-compact">
+          <div class="stat">
+            <span class="stat-label">Amount</span>
+            <span class="stat-value">100 UDIN</span>
+          </div>
+          <div class="stat">
+            <span class="stat-label">Cooldown</span>
+            <span class="stat-value">24 hours</span>
+          </div>
+          @if (totalClaims() > 0) {
+            <div class="stat">
+              <span class="stat-label">Your Claims</span>
+              <span class="stat-value">{{ totalClaims() }}</span>
+            </div>
+          }
+        </div>
+
+        @if (lastTxHash()) {
+          <div class="tx-info">
+            <span class="tx-label">Transaction:</span>
+            <a
+              [href]="getPolygonscanUrl(lastTxHash()!)"
+              target="_blank"
+              rel="noopener noreferrer"
+              class="tx-link"
+            >
+              {{ lastTxHash()!.slice(0, 10) }}...{{ lastTxHash()!.slice(-8) }}
+              <span class="material-symbols-outlined external-icon">open_in_new</span>
+            </a>
+          </div>
+        }
+      </div>
+
+      <div class="modal-footer">
+        <button
+          [disabled]="!canClaim() || isLoading()"
+          [class]="{ 'claim-btn': true, 'loading': isLoading(), 'disabled': !canClaim() }"
+          (click)="handleClaim()"
+        >
+          @if (isLoading()) {
+            <span class="spinner"></span>
+            <span>Processing...</span>
+          } @else if (!canClaim()) {
+            <span class="material-symbols-outlined">schedule</span>
+            <span>{{ faucetService.formatRemainingTime() }}</span>
+          } @else {
+            <span class="material-symbols-outlined">water_drop</span>
+            <span>Claim 100 UDIN</span>
+          }
+        </button>
+      </div>
+    </div>
+  </div>
+}

@@ -1,0 +1,37 @@
+<div class="faucet-container" *ngIf="isConnected()">
+  <div class="faucet-banner">
+    <div class="faucet-content">
+      <div class="faucet-info">
+        <h3 class="faucet-title">
+          <span class="icon">💧</span>
+          UDIN Faucet
+        </h3>
+        <p class="faucet-description">
+          Get free UDIN tokens to start learning about Islamic banking
+        </p>
+        <div class="faucet-stats">
+          <span class="stat-item">
+            <strong>Amount:</strong> 100 UDIN per claim
+          </span>
+          <span class="stat-item">
+            <strong>Cooldown:</strong> 24 hours
+          </span>
+          <span class="stat-item" *ngIf="showStats()">
+            <strong>Your Claims:</strong> {{ totalClaims() }}
+          </span>
+        </div>
+      </div>
+
+      <div class="faucet-action">
+        <button
+          [class]="buttonClass()"
+          [disabled]="!canClaim() || isLoading()"
+          (click)="handleClaim()"
+        >
+          <span *ngIf="isLoading()" class="spinner"></span>
+          <span>{{ buttonText() }}</span>
+        </button>
+      </div>
+    </div>
+  </div>
+</div>

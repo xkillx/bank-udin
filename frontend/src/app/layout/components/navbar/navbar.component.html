@@ -32,6 +32,23 @@
         <span class="material-symbols-outlined text-[20px]">{{ currentTheme() === 'dark' ? 'light_mode' : 'dark_mode' }}</span>
       </button>
 
+      @if (isConnected()) {
+        <button
+          (click)="openFaucetModal()"
+          [disabled]="!canClaim() || isLoading()"
+          class="faucet-nav-btn hidden items-center gap-2 rounded-lg border border-[#244540] px-3 py-2 text-sm font-semibold text-slate-100 transition-all hover:border-primary hover:text-primary md:flex"
+          [class.opacity-50]="!canClaim() || isLoading()"
+          [class.cursor-wait]="isLoading()"
+          [attr.aria-label]="canClaim() ? 'Claim 100 UDIN from faucet' : 'Faucet on cooldown'"
+        >
+          <span class="material-symbols-outlined text-[18px]">water_drop</span>
+          <span>Faucet</span>
+          @if (canClaim() && !isLoading()) {
+            <span class="rounded bg-primary/20 px-1.5 py-0.5 text-[10px] font-black text-primary">100</span>
+          }
+        </button>
+      }
+
       <app-wallet-connector></app-wallet-connector>
       <button
         (click)="toggleMenu()"
@@ -71,3 +88,5 @@
     </div>
   }
 </nav>
+
+<app-faucet-modal #faucetModal></app-faucet-modal>

@@ -1,5 +1,6 @@
 import { Component } from '@angular/core';
 import { CommonModule } from '@angular/common';
+import { FaucetComponent } from '@shared/components/faucet/faucet.component';
 
 type ActivityItem = {
   type: string;
@@ -12,7 +13,7 @@ type ActivityItem = {
 @Component({
   selector: 'app-home',
   standalone: true,
-  imports: [CommonModule],
+  imports: [CommonModule, FaucetComponent],
   templateUrl: './home.component.html',
   styleUrls: ['./home.component.scss'],
 })

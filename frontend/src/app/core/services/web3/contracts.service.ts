@@ -89,13 +89,89 @@ export class ContractsService {
     this.error.set(null);
 
     try {
-      const tx = await (this.udinTokenContract as any).faucet();
+      const tx = await (this.udinTokenContract as any).claimFaucet();
       await tx.wait();
     } catch (error: any) {
       this.error.set(error.message || 'Failed to claim from faucet');
       throw error;
     } finally {
       this.isLoading.set(false);
+    }
+  }
+
+  /**
+   * Claim UDIN tokens from faucet and return transaction
+   */
+  async claimFromFaucetTx(): Promise<any> {
+    if (!this.udinTokenContract) {
+      throw new Error('Token contract not initialized');
+    }
+
+    return await (this.udinTokenContract as any).claimFaucet();
+  }
+
+  /**
+   * Check if user can claim from faucet
+   */
+  async canClaimFaucet(address: string): Promise<boolean> {
+    if (!this.udinTokenContract) {
+      throw new Error('Token contract not initialized');
+    }
+
+    try {
+      return await this.udinTokenContract['canClaimFaucet'](address);
+    } catch (error) {
+      console.error('Error checking faucet eligibility:', error);
+      return false;
+    }
+  }
+
+  /**
+   * Get comprehensive faucet information
+   */
+  async getFaucetInfo(address: string): Promise<{
+    lastClaimTime: number;
+    nextClaimTime: number;
+    canClaim: boolean;
+    claims: number;
+  }> {
+    if (!this.udinTokenContract) {
+      throw new Error('Token contract not initialized');
+    }
+
+    try {
+      const info = await this.udinTokenContract['getFaucetInfo'](address);
+      return {
+        lastClaimTime: Number(info.lastClaimTime),
+        nextClaimTime: Number(info.nextClaimTime),
+        canClaim: info.canClaim,
+        claims: Number(info.claims),
+      };
+    } catch (error) {
+      console.error('Error getting faucet info:', error);
+      return {
+        lastClaimTime: 0,
+        nextClaimTime: 0,
+        canClaim: true,
+        claims: 0,
+      };
+    }
+  }
+
+  /**
+   * Get next claim timestamp
+   */
+  async getNextClaimTime(address: string): Promise<number> {
+    if (!this.udinTokenContract) {
+      throw new Error('Token contract not initialized');
+    }
+
+    try {
+      const timestamp = await this.udinTokenContract['getNextClaimTime'](address);
+      return Number(timestamp);
+    } catch (error) {
+      console.error('Error getting next claim time:', error);
+      return 0;
     }
   }
 

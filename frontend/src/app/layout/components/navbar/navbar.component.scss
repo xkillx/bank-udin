@@ -58,3 +58,25 @@ a:hover {
   color: #0f8875 !important;
   background: #e7f5ef !important;
 }
+
+.faucet-nav-btn {
+  &:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+  }
+
+  &:not(:disabled):hover {
+    background: rgba(19, 236, 207, 0.08);
+  }
+}
+
+:host-context(.theme-light) .faucet-nav-btn {
+  border-color: #c6ddd6 !important;
+  color: #244841 !important;
+  background: #eff8f4 !important;
+
+  &:not(:disabled):hover {
+    background: #e7f5ef !important;
+  }
+}
+
