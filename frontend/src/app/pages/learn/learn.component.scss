@@ -1,3 +1,310 @@
 :host {
   display: block;
 }
+
+.learn-page {
+  color: #e5f3ef;
+}
+
+.learn-hero {
+  border-color: #294740;
+  background:
+    radial-gradient(circle at 14% 18%, rgba(46, 219, 188, 0.2), transparent 41%),
+    radial-gradient(circle at 83% 82%, rgba(243, 179, 50, 0.17), transparent 44%),
+    linear-gradient(140deg, #102c28 0%, #13322e 54%, #102724 100%);
+  box-shadow: 0 18px 30px rgba(5, 28, 24, 0.34), inset 0 1px 0 rgba(170, 255, 236, 0.08);
+}
+
+.learn-hero-orb {
+  position: absolute;
+  border-radius: 999px;
+  filter: blur(2px);
+}
+
+.learn-hero-orb-top {
+  top: -115px;
+  right: -60px;
+  width: 320px;
+  height: 320px;
+  background: radial-gradient(circle, rgba(178, 255, 236, 0.2) 0%, rgba(178, 255, 236, 0) 66%);
+}
+
+.learn-hero-orb-bottom {
+  left: -45px;
+  bottom: -96px;
+  width: 240px;
+  height: 240px;
+  background: radial-gradient(circle, rgba(243, 179, 50, 0.2) 0%, rgba(243, 179, 50, 0) 70%);
+}
+
+.learn-kicker {
+  margin: 0;
+  font-size: 0.72rem;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  font-weight: 800;
+  color: #72e7ca;
+}
+
+.learn-title {
+  margin: 0.55rem 0 0;
+  font-size: clamp(2rem, 4.8vw, 3.1rem);
+  line-height: 1.02;
+  letter-spacing: -0.03em;
+  font-weight: 900;
+  color: #f3fffb;
+}
+
+.learn-subtitle {
+  margin: 0.85rem 0 0;
+  max-width: 640px;
+  line-height: 1.56;
+  color: #a6c3bc;
+  font-size: 1rem;
+}
+
+.learn-tag {
+  border: 1px solid #3a5e57;
+  background: rgba(12, 44, 39, 0.62);
+  color: #cbdfd9;
+  border-radius: 999px;
+  padding: 0.4rem 0.75rem;
+  font-size: 0.73rem;
+  font-weight: 700;
+}
+
+.learn-journey {
+  position: relative;
+  display: grid;
+  gap: 1rem;
+}
+
+.learn-journey::before {
+  content: '';
+  position: absolute;
+  left: 1.1rem;
+  top: 1.9rem;
+  bottom: 1.9rem;
+  width: 2px;
+  background: linear-gradient(180deg, #2bd3b0 0%, #2f6d62 100%);
+  opacity: 0.56;
+}
+
+.journey-step {
+  position: relative;
+  display: grid;
+  grid-template-columns: auto 1fr;
+  gap: 0.85rem;
+  align-items: stretch;
+}
+
+.step-index {
+  position: relative;
+  z-index: 1;
+  width: 2.2rem;
+  height: 2.2rem;
+  border-radius: 999px;
+  background: linear-gradient(155deg, #1ad3ae 0%, #0c8f73 100%);
+  color: #03271f;
+  font-weight: 900;
+  font-size: 0.95rem;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  box-shadow: 0 8px 15px rgba(5, 83, 67, 0.3);
+}
+
+.step-card {
+  border-radius: 1rem;
+  border: 1px solid #274740;
+  background: linear-gradient(140deg, #132f2b 0%, #0f2724 100%);
+  padding: 1.05rem 1rem 1.02rem;
+  box-shadow: 0 12px 22px rgba(6, 30, 26, 0.26);
+}
+
+.step-label {
+  margin: 0;
+  font-size: 0.7rem;
+  text-transform: uppercase;
+  letter-spacing: 0.11em;
+  font-weight: 800;
+  color: #67dcbc;
+}
+
+.step-card h2 {
+  margin: 0.28rem 0 0;
+  font-size: clamp(1.2rem, 2.5vw, 1.6rem);
+  line-height: 1.2;
+  color: #f2fffa;
+  font-weight: 800;
+}
+
+.step-card p {
+  margin: 0.58rem 0 0;
+  color: #a4c1ba;
+  line-height: 1.52;
+  font-size: 0.95rem;
+}
+
+.principles {
+  border-color: #2a4a43;
+  background: linear-gradient(145deg, #102b27 0%, #122e2b 100%);
+  box-shadow: 0 16px 28px rgba(7, 31, 27, 0.28);
+}
+
+.principles-kicker {
+  margin: 0;
+  font-size: 0.72rem;
+  letter-spacing: 0.13em;
+  text-transform: uppercase;
+  font-weight: 800;
+  color: #76e7cc;
+}
+
+.principles h2 {
+  margin: 0.45rem 0 0;
+  color: #effff9;
+  font-size: clamp(1.45rem, 3.1vw, 2rem);
+  letter-spacing: -0.02em;
+  font-weight: 850;
+}
+
+.principle-card {
+  border: 1px solid #2f5149;
+  background: linear-gradient(155deg, #14332e 0%, #122d29 100%);
+  border-radius: 0.95rem;
+  padding: 1rem 0.95rem;
+  text-align: center;
+}
+
+.principle-icon {
+  font-size: 2rem;
+  color: #1ad1ad;
+  font-variation-settings:
+    'FILL' 1,
+    'wght' 650,
+    'GRAD' 0,
+    'opsz' 24;
+}
+
+.principle-card h3 {
+  margin: 0.45rem 0 0;
+  color: #effff9;
+  font-size: 1rem;
+  font-weight: 800;
+}
+
+.principle-card p {
+  margin: 0.42rem 0 0;
+  color: #a3c0b9;
+  line-height: 1.45;
+  font-size: 0.87rem;
+}
+
+@media (max-width: 768px) {
+  .learn-journey::before {
+    left: 0.96rem;
+  }
+
+  .journey-step {
+    gap: 0.72rem;
+  }
+
+  .step-card {
+    padding: 0.95rem 0.88rem;
+  }
+
+  .learn-subtitle {
+    font-size: 0.95rem;
+  }
+}
+
+:host-context(.theme-light) .learn-page {
+  color: #183e37;
+}
+
+:host-context(.theme-light) .learn-hero {
+  border-color: #cce4dc;
+  background:
+    radial-gradient(circle at 14% 18%, rgba(12, 186, 153, 0.16), transparent 40%),
+    radial-gradient(circle at 86% 78%, rgba(239, 188, 67, 0.12), transparent 43%),
+    linear-gradient(118deg, #d9efea 0%, #f4faf7 55%, #eff6f3 100%);
+  box-shadow: 0 14px 26px rgba(12, 85, 69, 0.11);
+}
+
+:host-context(.theme-light) .learn-kicker {
+  color: #0e947b;
+}
+
+:host-context(.theme-light) .learn-title {
+  color: #123d35;
+}
+
+:host-context(.theme-light) .learn-subtitle {
+  color: #486d65;
+}
+
+:host-context(.theme-light) .learn-tag {
+  border-color: #afd4c9;
+  background: rgba(244, 252, 249, 0.92);
+  color: #3f6c62;
+}
+
+:host-context(.theme-light) .learn-journey::before {
+  background: linear-gradient(180deg, #13b592 0%, #8ecabc 100%);
+}
+
+:host-context(.theme-light) .step-index {
+  color: #ecfff9;
+  background: linear-gradient(155deg, #0eb994 0%, #109c7f 100%);
+  box-shadow: 0 7px 14px rgba(13, 145, 117, 0.22);
+}
+
+:host-context(.theme-light) .step-card {
+  border-color: #cee3dc;
+  background: linear-gradient(160deg, #fbfffd 0%, #f4faf7 100%);
+  box-shadow: 0 10px 18px rgba(14, 78, 63, 0.08);
+}
+
+:host-context(.theme-light) .step-label {
+  color: #11977d;
+}
+
+:host-context(.theme-light) .step-card h2 {
+  color: #143f37;
+}
+
+:host-context(.theme-light) .step-card p {
+  color: #54776f;
+}
+
+:host-context(.theme-light) .principles {
+  border-color: #d0e4de;
+  background: linear-gradient(145deg, #ecf6f2 0%, #f7fcf9 100%);
+  box-shadow: 0 12px 24px rgba(10, 76, 60, 0.08);
+}
+
+:host-context(.theme-light) .principles-kicker {
+  color: #138b72;
+}
+
+:host-context(.theme-light) .principles h2 {
+  color: #173f37;
+}
+
+:host-context(.theme-light) .principle-card {
+  border-color: #d1e4de;
+  background: linear-gradient(155deg, #fbfffd 0%, #f4faf7 100%);
+}
+
+:host-context(.theme-light) .principle-icon {
+  color: #0db08d;
+}
+
+:host-context(.theme-light) .principle-card h3 {
+  color: #173f37;
+}
+
+:host-context(.theme-light) .principle-card p {
+  color: #55776f;
+}
