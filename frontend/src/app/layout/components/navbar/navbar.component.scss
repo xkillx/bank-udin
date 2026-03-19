@@ -20,8 +20,9 @@ a:hover {
 }
 
 :host-context(.theme-light) .top-nav {
-  border-color: #d3e5df !important;
-  background: rgba(248, 252, 251, 0.92) !important;
+  border-color: #d4e8e0 !important;
+  background: rgba(250, 254, 252, 0.98) !important;
+  box-shadow: 0 8px 20px rgba(16, 63, 52, 0.08);
 }
 
 :host-context(.theme-light) .top-nav h2 {
@@ -29,24 +30,24 @@ a:hover {
 }
 
 :host-context(.theme-light) .nav-link {
-  color: #4b6f66 !important;
+  color: #3f655c !important;
 }
 
 :host-context(.theme-light) .nav-link:hover,
 :host-context(.theme-light) .nav-link-active {
-  color: #0f8875 !important;
+  color: #0b7a69 !important;
 }
 
 :host-context(.theme-light) .theme-toggle-btn,
 :host-context(.theme-light) .mobile-theme-toggle {
-  border-color: #c6ddd6 !important;
-  color: #244841 !important;
-  background: #eff8f4 !important;
+  border-color: #c4dcd4 !important;
+  color: #1d433c !important;
+  background: #f2faf7 !important;
 }
 
 :host-context(.theme-light) .mobile-nav-panel {
   border-color: #d3e5df !important;
-  background: #f6fcf9 !important;
+  background: #f8fdfb !important;
 }
 
 :host-context(.theme-light) .mobile-nav-link {
@@ -71,12 +72,12 @@ a:hover {
 }
 
 :host-context(.theme-light) .faucet-nav-btn {
-  border-color: #c6ddd6 !important;
-  color: #244841 !important;
-  background: #eff8f4 !important;
+  border-color: #c4dcd4 !important;
+  color: #1d433c !important;
+  background: #f2faf7 !important;
 
   &:not(:disabled):hover {
-    background: #e7f5ef !important;
+    background: #e6f5ef !important;
   }
 }
 

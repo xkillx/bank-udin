@@ -5,9 +5,10 @@
 
 .faucet-banner {
   background: linear-gradient(135deg, #10b981 0%, #059669 100%);
+  border: 1px solid rgba(14, 127, 108, 0.3);
   border-radius: 1rem;
   padding: 1.5rem;
-  box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -1px rgba(0, 0, 0, 0.06);
+  box-shadow: 0 12px 28px rgba(4, 66, 56, 0.2), 0 2px 6px rgba(3, 48, 41, 0.12);
   color: white;
   transition: transform 0.2s, box-shadow 0.2s;
 
@@ -47,7 +48,7 @@
 }
 
 .faucet-description {
-  opacity: 0.95;
+  opacity: 0.92;
   margin-bottom: 1rem;
   font-size: 0.95rem;
 }
@@ -59,7 +60,8 @@
   font-size: 0.875rem;
 
   .stat-item {
-    background: rgba(255, 255, 255, 0.15);
+    background: rgba(255, 255, 255, 0.2);
+    border: 1px solid rgba(255, 255, 255, 0.28);
     padding: 0.375rem 0.75rem;
     border-radius: 0.5rem;
     backdrop-filter: blur(10px);
@@ -140,6 +142,10 @@ button {
   border-top-color: transparent;
   border-radius: 50%;
   animation: spin 0.6s linear infinite;
+}
+
+:host-context(.theme-light) .faucet-banner {
+  box-shadow: 0 14px 30px rgba(7, 101, 84, 0.22), 0 2px 8px rgba(7, 101, 84, 0.14);
 }
 
 @keyframes spin {
