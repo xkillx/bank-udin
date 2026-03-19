@@ -604,6 +604,124 @@ export class ContractsService {
     }
   }
 
+  /**
+   * Check if InvestmentPool is approved to spend UDIN
+   */
+  async checkPoolApproval(userAddress: string): Promise<boolean> {
+    if (!this.udinTokenContract) {
+      throw new Error('Token contract not initialized');
+    }
+
+    try {
+      const poolAddress = environment.contracts.investmentPool;
+      const allowance = await (this.udinTokenContract as any).allowance(
+        userAddress,
+        poolAddress
+      );
+      return allowance > 0;
+    } catch (error: any) {
+      console.error('Error checking pool approval:', error);
+      return false;
+    }
+  }
+
+  /**
+   * Approve InvestmentPool to spend UDIN (with max amount)
+   */
+  async approvePoolContract(): Promise<string> {
+    if (!this.udinTokenContract) {
+      throw new Error('Token contract not initialized');
+    }
+
+    this.isLoading.set(true);
+    this.error.set(null);
+
+    try {
+      const poolAddress = environment.contracts.investmentPool;
+      // Approve max amount (2^256 - 1)
+      const maxAmount = '0x' + 'f'.repeat(64);
+      const tx = await (this.udinTokenContract as any).approve(poolAddress, maxAmount);
+      const receipt = await tx.wait();
+      return receipt.hash;
+    } catch (error: any) {
+      this.error.set(error.message || 'Approval failed');
+      throw error;
+    } finally {
+      this.isLoading.set(false);
+    }
+  }
+
+  /**
+   * Stake UDIN in investment pool (returns txHash)
+   */
+  async stake(amount: string): Promise<string> {
+    if (!this.investmentPoolContract) {
+      throw new Error('Pool contract not initialized');
+    }
+
+    this.isLoading.set(true);
+    this.error.set(null);
+
+    try {
+      const amountWei = parseUnits(amount, 18);
+      const tx = await (this.investmentPoolContract as any).stake(amountWei);
+      const receipt = await tx.wait();
+      return receipt.hash;
+    } catch (error: any) {
+      this.error.set(error.message || 'Stake failed');
+      throw error;
+    } finally {
+      this.isLoading.set(false);
+    }
+  }
+
+  /**
+   * Unstake UDIN from investment pool (returns txHash)
+   */
+  async unstake(amount: string): Promise<string> {
+    if (!this.investmentPoolContract) {
+      throw new Error('Pool contract not initialized');
+    }
+
+    this.isLoading.set(true);
+    this.error.set(null);
+
+    try {
+      const amountWei = parseUnits(amount, 18);
+      const tx = await (this.investmentPoolContract as any).unstake(amountWei);
+      const receipt = await tx.wait();
+      return receipt.hash;
+    } catch (error: any) {
+      this.error.set(error.message || 'Unstake failed');
+      throw error;
+    } finally {
+      this.isLoading.set(false);
+    }
+  }
+
+  /**
+   * Claim profits from investment pool (returns txHash)
+   */
+  async claimProfit(): Promise<string> {
+    if (!this.investmentPoolContract) {
+      throw new Error('Pool contract not initialized');
+    }
+
+    this.isLoading.set(true);
+    this.error.set(null);
+
+    try {
+      const tx = await (this.investmentPoolContract as any).claimProfit();
+      const receipt = await tx.wait();
+      return receipt.hash;
+    } catch (error: any) {
+      this.error.set(error.message || 'Claim failed');
+      throw error;
+    } finally {
+      this.isLoading.set(false);
+    }
+  }
+
   // ==================== Utility Methods ====================
 
   /**

@@ -1,0 +1,134 @@
+<div class="investment-pool-section">
+  <!-- Section Header -->
+  <div class="section-header">
+    <div class="header-left">
+      <h2 class="section-title">Mudarabah Investment Pool</h2>
+      <button
+        class="tooltip-trigger"
+        (click)="toggleTooltip()"
+        (mouseleave)="closeTooltip()"
+        [class.active]="showTooltip()"
+      >
+        <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <circle cx="12" cy="12" r="10"></circle>
+          <path d="M12 16v-4"></path>
+          <path d="M12 8h.01"></path>
+        </svg>
+      </button>
+
+      <!-- Profit Tooltip -->
+      <div class="profit-tooltip" *ngIf="showTooltip()" (click)="$event.stopPropagation()">
+        <div class="tooltip-content">
+          <h4>Mudarabah (Profit-Sharing)</h4>
+          <p>A partnership where one party provides capital and the other provides expertise. Profits are shared according to a pre-agreed ratio, <strong>not a fixed interest rate</strong>.</p>
+          <ul>
+            <li>✅ No interest (riba-free)</li>
+            <li>✅ Proportional profit sharing</li>
+            <li>✅ All transactions on blockchain</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Pool Stats Grid -->
+  <div class="pool-stats-grid">
+    <!-- My Investment Card -->
+    <div class="stat-card">
+      <div class="stat-icon staked-icon">
+        <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <path d="M12 2v20M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"></path>
+        </svg>
+      </div>
+      <div class="stat-content">
+        <p class="stat-label">My Investment</p>
+        <p class="stat-value">{{ formatNumber(userStaked()) }} <span class="stat-unit">UDIN</span></p>
+      </div>
+    </div>
+
+    <!-- Current Pool Size Card -->
+    <div class="stat-card">
+      <div class="stat-icon pool-icon">
+        <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"></path>
+          <circle cx="9" cy="7" r="4"></circle>
+          <path d="M23 21v-2a4 4 0 0 0-3-3.87"></path>
+          <path d="M16 3.13a4 4 0 0 1 0 7.75"></path>
+        </svg>
+      </div>
+      <div class="stat-content">
+        <p class="stat-label">Current Pool Size</p>
+        <p class="stat-value">{{ formatNumber(poolStats().totalStaked) }} <span class="stat-unit">UDIN</span></p>
+      </div>
+    </div>
+
+    <!-- Your Pool Share Card -->
+    <div class="stat-card">
+      <div class="stat-icon share-icon">
+        <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <path d="M21.21 15.89A10 10 0 1 1 8 2.83"></path>
+          <path d="M22 12A10 10 0 0 0 12 2v10z"></path>
+        </svg>
+      </div>
+      <div class="stat-content">
+        <p class="stat-label">Your Pool Share</p>
+        <p class="stat-value">{{ poolShareDisplay() }}</p>
+      </div>
+    </div>
+
+    <!-- Pending Profit Card -->
+    <div class="stat-card">
+      <div class="stat-icon profit-icon">
+        <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <polyline points="23 6 13.5 15.5 8.5 10.5 1 18"></polyline>
+          <polyline points="17 6 23 6 23 12"></polyline>
+        </svg>
+      </div>
+      <div class="stat-content">
+        <p class="stat-label">Pending Profit</p>
+        <p class="stat-value profit-value">+{{ formatNumber(userPendingProfit()) }} <span class="stat-unit">UDIN</span></p>
+      </div>
+    </div>
+  </div>
+
+  <!-- Action Buttons -->
+  <div class="action-buttons">
+    <button
+      class="btn btn-stake"
+      (click)="openStakeModal()"
+      [disabled]="!isConnected() || isLoading()"
+    >
+      <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+        <path d="M12 5v14M5 12h14"></path>
+      </svg>
+      <span>Join Pool (Stake)</span>
+    </button>
+
+    <button
+      class="btn btn-unstake"
+      (click)="openUnstakeModal()"
+      [disabled]="!isConnected() || !hasStakedTokens() || isLoading()"
+    >
+      <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+        <path d="M5 12h14"></path>
+      </svg>
+      <span>Leave Pool (Unstake)</span>
+    </button>
+
+    <button
+      class="btn btn-claim"
+      (click)="claimProfit()"
+      [disabled]="!canClaimProfit()"
+      [class.btn-disabled]="!hasPendingProfits()"
+    >
+      <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+        <rect x="2" y="7" width="20" height="14" rx="2" ry="2"></rect>
+        <path d="M16 21V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v16"></path>
+      </svg>
+      <span>Claim Profit</span>
+      <span class="profit-badge" *ngIf="hasPendingProfits() && !isClaiming()">
+        +{{ formatNumber(userPendingProfit()) }}
+      </span>
+    </button>
+  </div>
+</div>

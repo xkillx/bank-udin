@@ -1,0 +1,336 @@
+.investment-pool-section {
+  padding: 1.5rem;
+
+  .section-header {
+    margin-bottom: 1.5rem;
+
+    .header-left {
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+      position: relative;
+
+      .section-title {
+        font-size: 1.5rem;
+        font-weight: 700;
+        color: #10b981; // Emerald green
+        margin: 0;
+      }
+
+      .tooltip-trigger {
+        background: rgba(16, 185, 129, 0.1);
+        border: 1px solid rgba(16, 185, 129, 0.3);
+        border-radius: 50%;
+        width: 24px;
+        height: 24px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        cursor: pointer;
+        color: #10b981;
+        transition: all 0.2s ease;
+
+        &:hover,
+        &.active {
+          background: rgba(16, 185, 129, 0.2);
+          border-color: #10b981;
+        }
+
+        svg {
+          width: 14px;
+          height: 14px;
+        }
+      }
+
+      .profit-tooltip {
+        position: absolute;
+        top: calc(100% + 8px);
+        left: 0;
+        z-index: 50;
+        min-width: 320px;
+        background: #1f2937;
+        border: 1px solid rgba(16, 185, 129, 0.3);
+        border-radius: 0.5rem;
+        padding: 1rem;
+        box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.1);
+
+        .tooltip-content {
+          h4 {
+            margin: 0 0 0.5rem 0;
+            font-size: 0.875rem;
+            font-weight: 600;
+            color: #10b981;
+          }
+
+          p {
+            margin: 0 0 0.75rem 0;
+            font-size: 0.8125rem;
+            line-height: 1.5;
+            color: #d1d5db;
+
+            strong {
+              color: #10b981;
+            }
+          }
+
+          ul {
+            margin: 0;
+            padding-left: 1.25rem;
+            list-style: none;
+
+            li {
+            font-size: 0.8125rem;
+            color: #d1d5db;
+            margin-bottom: 0.25rem;
+
+            &::before {
+                content: '✓';
+                color: #10b981;
+                margin-right: 0.5rem;
+              }
+            }
+          }
+        }
+      }
+    }
+  }
+
+  .pool-stats-grid {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 1rem;
+    margin-bottom: 1.5rem;
+
+    .stat-card {
+      background: linear-gradient(135deg, rgba(16, 185, 129, 0.1) 0%, rgba(16, 185, 129, 0.05) 100%);
+      border: 1px solid rgba(16, 185, 129, 0.2);
+      border-radius: 0.75rem;
+      padding: 1.25rem;
+      display: flex;
+      align-items: center;
+      gap: 1rem;
+      transition: all 0.2s ease;
+
+      &:hover {
+        border-color: rgba(16, 185, 129, 0.4);
+        transform: translateY(-2px);
+        box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1);
+      }
+
+      .stat-icon {
+        width: 48px;
+        height: 48px;
+        border-radius: 0.5rem;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        flex-shrink: 0;
+
+        &.staked-icon {
+          background: rgba(16, 185, 129, 0.2);
+          color: #10b981;
+        }
+
+        &.pool-icon {
+          background: rgba(59, 130, 246, 0.2);
+          color: #3b82f6;
+        }
+
+        &.share-icon {
+          background: rgba(245, 158, 11, 0.2);
+          color: #f59e0b;
+        }
+
+        &.profit-icon {
+          background: rgba(16, 185, 129, 0.2);
+          color: #10b981;
+        }
+      }
+
+      .stat-content {
+        flex: 1;
+        min-width: 0;
+
+        .stat-label {
+          margin: 0 0 0.25rem 0;
+          font-size: 0.75rem;
+          font-weight: 500;
+          color: #9ca3af;
+          text-transform: uppercase;
+          letter-spacing: 0.05em;
+        }
+
+        .stat-value {
+          margin: 0;
+          font-size: 1.25rem;
+          font-weight: 700;
+          color: #f9fafb;
+          line-height: 1.2;
+
+          &.profit-value {
+            color: #10b981;
+          }
+
+          .stat-unit {
+            font-size: 0.875rem;
+            font-weight: 500;
+            color: #9ca3af;
+            margin-left: 0.25rem;
+          }
+        }
+      }
+    }
+  }
+
+  .action-buttons {
+    display: flex;
+    gap: 0.75rem;
+    flex-wrap: wrap;
+
+    .btn {
+      flex: 1;
+      min-width: 160px;
+      padding: 0.875rem 1.5rem;
+      border-radius: 0.5rem;
+      font-size: 0.9375rem;
+      font-weight: 600;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.5rem;
+      cursor: pointer;
+      transition: all 0.2s ease;
+      border: none;
+
+      svg {
+        flex-shrink: 0;
+      }
+
+      &:disabled {
+        opacity: 0.5;
+        cursor: not-allowed;
+      }
+
+      &.btn-stake {
+        background: linear-gradient(135deg, #10b981 0%, #059669 100%);
+        color: white;
+
+        &:hover:not(:disabled) {
+          background: linear-gradient(135deg, #059669 0%, #047857 100%);
+          transform: translateY(-1px);
+          box-shadow: 0 4px 12px rgba(16, 185, 129, 0.4);
+        }
+
+        &:active:not(:disabled) {
+          transform: translateY(0);
+        }
+      }
+
+      &.btn-unstake {
+        background: linear-gradient(135deg, #f59e0b 0%, #d97706 100%);
+        color: white;
+
+        &:hover:not(:disabled) {
+          background: linear-gradient(135deg, #d97706 0%, #b45309 100%);
+          transform: translateY(-1px);
+          box-shadow: 0 4px 12px rgba(245, 158, 11, 0.4);
+        }
+
+        &:active:not(:disabled) {
+          transform: translateY(0);
+        }
+      }
+
+      &.btn-claim {
+        background: linear-gradient(135deg, #8b5cf6 0%, #7c3aed 100%);
+        color: white;
+        position: relative;
+
+        .profit-badge {
+          position: absolute;
+          top: -8px;
+          right: -8px;
+          background: #10b981;
+          color: white;
+          font-size: 0.6875rem;
+          font-weight: 700;
+          padding: 0.125rem 0.375rem;
+          border-radius: 0.25rem;
+          white-space: nowrap;
+        }
+
+        &:hover:not(:disabled):not(.btn-disabled) {
+          background: linear-gradient(135deg, #7c3aed 0%, #6d28d9 100%);
+          transform: translateY(-1px);
+          box-shadow: 0 4px 12px rgba(139, 92, 246, 0.4);
+        }
+
+        &:active:not(:disabled) {
+          transform: translateY(0);
+        }
+
+        &.btn-disabled {
+          opacity: 0.4;
+          cursor: not-allowed;
+        }
+      }
+    }
+  }
+}
+
+// Responsive design
+@media (max-width: 1024px) {
+  .investment-pool-section {
+    .pool-stats-grid {
+      grid-template-columns: repeat(2, 1fr);
+    }
+
+    .action-buttons {
+      .btn {
+        min-width: 140px;
+        font-size: 0.875rem;
+      }
+    }
+  }
+}
+
+@media (max-width: 640px) {
+  .investment-pool-section {
+    padding: 1rem;
+
+    .section-header {
+      .header-left {
+        .section-title {
+          font-size: 1.25rem;
+        }
+
+        .profit-tooltip {
+          min-width: 280px;
+          left: 50%;
+          transform: translateX(-50%);
+        }
+      }
+    }
+
+    .pool-stats-grid {
+      grid-template-columns: 1fr;
+      gap: 0.75rem;
+    }
+
+    .action-buttons {
+      flex-direction: column;
+
+      .btn {
+        width: 100%;
+        min-width: unset;
+      }
+    }
+  }
+}
+
+// Dark mode specific styles (if needed)
+@media (prefers-color-scheme: dark) {
+  .investment-pool-section {
+    // Add any dark mode specific overrides here
+  }
+}

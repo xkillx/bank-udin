@@ -138,29 +138,6 @@ export class WalletService {
       this.isLoadingBalances.set(false);
     }
   }
-        bankBal,
-        stakedBal,
-        profits,
-        share,
-      ] = await Promise.all([
-        this.contractsService.getTokenBalance(addr),
-        this.contractsService.getBankBalance(addr),
-        this.contractsService.getStakedAmount(addr),
-        this.contractsService.getAvailableProfits(addr),
-        this.contractsService.getPoolShare(addr),
-      ]);
-
-      this.tokenBalance.set(tokenBal);
-      this.bankBalance.set(bankBal);
-      this.stakedBalance.set(stakedBal);
-      this.availableProfits.set(profits);
-      this.poolShare.set(share);
-    } catch (error) {
-      console.error('Error refreshing balances:', error);
-    } finally {
-      this.isLoadingBalances.set(false);
-    }
-  }
 
   /**
    * Reset all balances to zero

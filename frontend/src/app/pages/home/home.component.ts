@@ -4,6 +4,9 @@ import { RouterLink } from '@angular/router';
 import { FaucetComponent } from '@shared/components/faucet/faucet.component';
 import { DepositModalComponent } from '@shared/components/deposit-modal/deposit-modal.component';
 import { WithdrawModalComponent } from '@shared/components/withdraw-modal/withdraw-modal.component';
+import { InvestmentPoolSectionComponent } from '@shared/components/investment-pool-section/investment-pool-section.component';
+import { StakeModalComponent } from '@shared/components/stake-modal/stake-modal.component';
+import { UnstakeModalComponent } from '@shared/components/unstake-modal/unstake-modal.component';
 
 type ActivityItem = {
   type: string;
@@ -16,13 +19,24 @@ type ActivityItem = {
 @Component({
   selector: 'app-home',
   standalone: true,
-  imports: [CommonModule, RouterLink, FaucetComponent, DepositModalComponent, WithdrawModalComponent],
+  imports: [
+    CommonModule,
+    RouterLink,
+    FaucetComponent,
+    DepositModalComponent,
+    WithdrawModalComponent,
+    InvestmentPoolSectionComponent,
+    StakeModalComponent,
+    UnstakeModalComponent
+  ],
   templateUrl: './home.component.html',
   styleUrls: ['./home.component.scss'],
 })
 export class HomeComponent {
   @ViewChild(DepositModalComponent) depositModal?: DepositModalComponent;
   @ViewChild(WithdrawModalComponent) withdrawModal?: WithdrawModalComponent;
+  @ViewChild(StakeModalComponent) stakeModal?: StakeModalComponent;
+  @ViewChild(UnstakeModalComponent) unstakeModal?: UnstakeModalComponent;
 
   readonly activities: ActivityItem[] = [
     {
@@ -66,6 +80,26 @@ export class HomeComponent {
         this.withdrawModal.open();
       } else {
         console.warn('Withdraw modal component not available');
+      }
+    });
+  }
+
+  openStakeModal(): void {
+    setTimeout(() => {
+      if (this.stakeModal) {
+        this.stakeModal.open();
+      } else {
+        console.warn('Stake modal component not available');
+      }
+    });
+  }
+
+  openUnstakeModal(): void {
+    setTimeout(() => {
+      if (this.unstakeModal) {
+        this.unstakeModal.open();
+      } else {
+        console.warn('Unstake modal component not available');
       }
     });
   }

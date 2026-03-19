@@ -90,6 +90,60 @@ export class TransactionHistoryService {
   }
 
   /**
+   * Add a stake transaction
+   */
+  addStake(txHash: string, amount: string): void {
+    const transaction: TransactionItem = {
+      id: this.generateId(),
+      type: 'Stake',
+      amount: `-${amount} UDIN`,
+      date: new Date(),
+      timestamp: Date.now(),
+      hash: txHash,
+      kind: 'stake',
+      status: 'success',
+    };
+
+    this.addTransaction(transaction);
+  }
+
+  /**
+   * Add an unstake transaction
+   */
+  addUnstake(txHash: string, amount: string): void {
+    const transaction: TransactionItem = {
+      id: this.generateId(),
+      type: 'Unstake',
+      amount: `+${amount} UDIN`,
+      date: new Date(),
+      timestamp: Date.now(),
+      hash: txHash,
+      kind: 'unstake',
+      status: 'success',
+    };
+
+    this.addTransaction(transaction);
+  }
+
+  /**
+   * Add a profit claim transaction
+   */
+  addProfitClaim(txHash: string, amount: string): void {
+    const transaction: TransactionItem = {
+      id: this.generateId(),
+      type: 'Claim Profit',
+      amount: `+${amount} UDIN`,
+      date: new Date(),
+      timestamp: Date.now(),
+      hash: txHash,
+      kind: 'profit',
+      status: 'success',
+    };
+
+    this.addTransaction(transaction);
+  }
+
+  /**
    * Add a transaction to the history
    */
   addTransaction(transaction: TransactionItem): void {
