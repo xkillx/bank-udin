@@ -1,0 +1,86 @@
+<div class="modal-overlay" [class.open]="isOpen()" (click)="closeOnOverlay($event)">
+  <div class="modal-container">
+    <!-- Header -->
+    <div class="modal-header">
+      <div class="header-left">
+        <span class="material-symbols-outlined">add_circle</span>
+        <h2>Deposit UDIN</h2>
+      </div>
+      <button class="close-btn" (click)="close()">
+        <span class="material-symbols-outlined">close</span>
+      </button>
+    </div>
+
+    <!-- Content -->
+    <div class="modal-content">
+      <!-- Approval Notice (shown if not approved) -->
+      <div class="approval-notice" *ngIf="!isApproved()">
+        <span class="material-symbols-outlined">info</span>
+        <p>First deposit requires one-time approval to allow BankContract to spend your UDIN tokens.</p>
+      </div>
+
+      <!-- Balance Display -->
+      <div class="balance-section">
+        <div class="balance-row">
+          <span class="balance-label">Wallet Balance</span>
+          <span class="balance-value">{{ walletBalance() }} UDIN</span>
+        </div>
+        <div class="balance-row">
+          <span class="balance-label">Bank Balance</span>
+          <span class="balance-value">{{ bankBalance() }} UDIN</span>
+        </div>
+      </div>
+
+      <!-- Input Section -->
+      <div class="input-section">
+        <label class="input-label">Amount to Deposit</label>
+        <div class="input-wrapper">
+          <input
+            type="number"
+            class="amount-input"
+            placeholder="0.00"
+            [value]="amount()"
+            (input)="onAmountChange($event)"
+            [disabled]="isLoading()"
+          />
+          <button
+            class="max-btn"
+            (click)="setMaxAmount()"
+            [disabled]="isLoading()"
+          >
+            MAX
+          </button>
+          <span class="input-suffix">UDIN</span>
+        </div>
+        <p class="input-hint">
+          Available: {{ walletBalance() }} UDIN
+        </p>
+      </div>
+
+      <!-- Action Button -->
+      <button
+        class="action-btn"
+        [class.approve-btn]="!isApproved()"
+        [class.deposit-btn]="isApproved()"
+        [disabled]="(!isApproved() && !canApprove()) || (isApproved() && !canDeposit())"
+        (click)="handleAction()"
+      >
+        <span class="material-symbols-outlined spinner" *ngIf="isLoading()">hourglass_empty</span>
+        <span *ngIf="!isLoading() && !isApproved()">Approve BankContract</span>
+        <span *ngIf="!isLoading() && isApproved()">Deposit {{ amount() || '0.00' }} UDIN</span>
+      </button>
+
+      <!-- Transaction Link -->
+      <a
+        class="tx-link"
+        *ngIf="lastTxHash()"
+        [href]="getPolygonscanUrl(lastTxHash()!)"
+        target="_blank"
+        rel="noopener"
+      >
+        <span class="material-symbols-outlined">open_in_new</span>
+        View Transaction
+      </a>
+    </div>
+  </div>
+</div>

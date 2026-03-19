@@ -76,10 +76,16 @@
         <p class="mt-1 text-lg font-semibold text-primary">~$50.00 USD</p>
 
         <div class="mt-6 grid grid-cols-2 gap-3">
-          <button class="rounded-xl border border-primary/35 bg-primary/10 py-3 text-sm font-bold text-primary transition-colors hover:bg-primary/20">
+          <button
+            class="rounded-xl border border-primary/35 bg-primary/10 py-3 text-sm font-bold text-primary transition-colors hover:bg-primary/20"
+            (click)="openDepositModal()"
+          >
             Deposit
           </button>
-          <button class="withdraw-btn rounded-xl border border-[#304943] bg-[#243c38] py-3 text-sm font-bold text-slate-100 transition-colors hover:bg-[#2d4944]">
+          <button
+            class="withdraw-btn rounded-xl border border-[#304943] bg-[#243c38] py-3 text-sm font-bold text-slate-100 transition-colors hover:bg-[#2d4944]"
+            (click)="openWithdrawModal()"
+          >
             Withdraw
           </button>
         </div>
@@ -226,4 +232,8 @@
       </article>
     </div>
   </section>
+
+  <!-- Banking Modals -->
+  <app-deposit-modal></app-deposit-modal>
+  <app-withdraw-modal></app-withdraw-modal>
 </main>

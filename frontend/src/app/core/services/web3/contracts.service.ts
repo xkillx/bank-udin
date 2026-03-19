@@ -327,6 +327,118 @@ export class ContractsService {
     }
   }
 
+  /**
+   * Get remaining daily withdrawal limit
+   */
+  async getRemainingDailyLimit(address: string): Promise<string> {
+    if (!this.bankContract) {
+      throw new Error('Bank contract not initialized');
+    }
+
+    try {
+      const limit = await (this.bankContract as any).getRemainingDailyLimit(address);
+      return formatUnits(limit, 18);
+    } catch (error: any) {
+      console.error('Error getting remaining daily limit:', error);
+      return '1000'; // Default to full limit
+    }
+  }
+
+  /**
+   * Check if BankContract is approved to spend UDIN
+   */
+  async checkBankApproval(userAddress: string): Promise<boolean> {
+    if (!this.udinTokenContract) {
+      throw new Error('Token contract not initialized');
+    }
+
+    try {
+      const bankAddress = environment.contracts.bank;
+      const allowance = await (this.udinTokenContract as any).allowance(
+        userAddress,
+        bankAddress
+      );
+      return allowance > 0;
+    } catch (error: any) {
+      console.error('Error checking bank approval:', error);
+      return false;
+    }
+  }
+
+  /**
+   * Approve BankContract to spend UDIN (with max amount)
+   */
+  async approveBankContract(): Promise<string> {
+    if (!this.udinTokenContract) {
+      throw new Error('Token contract not initialized');
+    }
+
+    this.isLoading.set(true);
+    this.error.set(null);
+
+    try {
+      const bankAddress = environment.contracts.bank;
+      // Approve max amount (2^256 - 1)
+      const maxAmount = '0x' + 'f'.repeat(64);
+      const tx = await (this.udinTokenContract as any).approve(bankAddress, maxAmount);
+      const receipt = await tx.wait();
+      return receipt.hash;
+    } catch (error: any) {
+      this.error.set(error.message || 'Approval failed');
+      throw error;
+    } finally {
+      this.isLoading.set(false);
+    }
+  }
+
+  /**
+   * Deposit UDIN into bank (returns txHash)
+   */
+  async deposit(amount: string): Promise<string> {
+    if (!this.bankContract) {
+      throw new Error('Bank contract not initialized');
+    }
+
+    this.isLoading.set(true);
+    this.error.set(null);
+
+    try {
+      const amountWei = parseUnits(amount, 18);
+      const tx = await (this.bankContract as any).deposit(amountWei);
+      const receipt = await tx.wait();
+      return receipt.hash;
+    } catch (error: any) {
+      this.error.set(error.message || 'Deposit failed');
+      throw error;
+    } finally {
+      this.isLoading.set(false);
+    }
+  }
+
+  /**
+   * Withdraw UDIN from bank (returns txHash)
+   */
+  async withdraw(amount: string): Promise<string> {
+    if (!this.bankContract) {
+      throw new Error('Bank contract not initialized');
+    }
+
+    this.isLoading.set(true);
+    this.error.set(null);
+
+    try {
+      const amountWei = parseUnits(amount, 18);
+      const tx = await (this.bankContract as any).withdraw(amountWei);
+      const receipt = await tx.wait();
+      return receipt.hash;
+    } catch (error: any) {
+      this.error.set(error.message || 'Withdrawal failed');
+      throw error;
+    } finally {
+      this.isLoading.set(false);
+    }
+  }
+
   // ==================== Investment Pool Methods ====================
 
   /**
@@ -413,7 +525,7 @@ export class ContractsService {
     }
 
     try {
-      const amount = await (this.investmentPoolContract as any).getUserStaked(address);
+      const amount = await (this.investmentPoolContract as any).getStaked(address);
       return formatUnits(amount, 18);
     } catch (error) {
       console.error('Error getting staked amount:', error);
@@ -430,7 +542,7 @@ export class ContractsService {
     }
 
     try {
-      const profit = await (this.investmentPoolContract as any).getUserProfit(address);
+      const profit = await (this.investmentPoolContract as any).getPendingProfit(address);
       return formatUnits(profit, 18);
     } catch (error) {
       console.error('Error getting profits:', error);
@@ -447,8 +559,18 @@ export class ContractsService {
     }
 
     try {
-      const share = await (this.investmentPoolContract as any).getUserShare(address);
-      return Number(share);
+      // Get user's staked amount and total pool stats
+      const [userStaked, poolStats] = await Promise.all([
+        (this.investmentPoolContract as any).getStaked(address),
+        (this.investmentPoolContract as any).getPoolStats()
+      ]);
+
+      const userStakedAmount = parseFloat(formatUnits(userStaked, 18));
+      const totalStaked = parseFloat(formatUnits(poolStats[0], 18));
+
+      if (totalStaked === 0) return 0;
+
+      return (userStakedAmount / totalStaked) * 100;
     } catch (error) {
       console.error('Error getting pool share:', error);
       return 0;
@@ -467,14 +589,11 @@ export class ContractsService {
     }
 
     try {
-      const [totalStaked, totalProfit] = await Promise.all([
-        this.investmentPoolContract['getTotalStaked'](),
-        this.investmentPoolContract['getTotalProfit'](),
-      ]);
+      const stats = await (this.investmentPoolContract as any).getPoolStats();
 
       return {
-        totalStaked: formatUnits(totalStaked, 18),
-        totalProfit: formatUnits(totalProfit, 18),
+        totalStaked: formatUnits(stats[0], 18), // totalStaked
+        totalProfit: formatUnits(stats[1], 18), // totalProfitDistributed
       };
     } catch (error) {
       console.error('Error getting pool stats:', error);

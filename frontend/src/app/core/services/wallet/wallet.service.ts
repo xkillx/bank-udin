@@ -96,8 +96,48 @@ export class WalletService {
     this.isLoadingBalances.set(true);
 
     try {
+      // Check if contracts are properly deployed (not placeholder addresses)
+      const contractAddresses = this.contractsService.getContractAddresses();
+      const isDeployed = (address: string) => address && address !== '0x0000000000000000000000000000000000000000';
+
       const [
         tokenBal,
+        bankBal,
+        stakedBal,
+        profits,
+      ] = await Promise.allSettled([
+        this.contractsService.getTokenBalance(addr),
+        isDeployed(contractAddresses.bank) ? this.contractsService.getBankBalance(addr) : Promise.resolve('0'),
+        isDeployed(contractAddresses.investmentPool) ? this.contractsService.getStakedAmount(addr) : Promise.resolve('0'),
+        isDeployed(contractAddresses.investmentPool) ? this.contractsService.getAvailableProfits(addr) : Promise.resolve('0'),
+      ]);
+
+      // Update balances with fallback to '0' if calls fail
+      this.tokenBalance.set(tokenBal.status === 'fulfilled' ? tokenBal.value : '0');
+      this.bankBalance.set(bankBal.status === 'fulfilled' ? bankBal.value : '0');
+      this.stakedBalance.set(stakedBal.status === 'fulfilled' ? stakedBal.value : '0');
+      this.availableProfits.set(profits.status === 'fulfilled' ? profits.value : '0');
+
+      // Try to get pool share only if investment pool is deployed
+      if (isDeployed(contractAddresses.investmentPool)) {
+        try {
+          const share = await this.contractsService.getPoolShare(addr);
+          this.poolShare.set(share);
+        } catch (error) {
+          console.error('Error getting pool share:', error);
+          this.poolShare.set(0);
+        }
+      } else {
+        this.poolShare.set(0);
+      }
+    } catch (error) {
+      console.error('Error refreshing balances:', error);
+      // Set all to 0 on error
+      this.resetBalances();
+    } finally {
+      this.isLoadingBalances.set(false);
+    }
+  }
         bankBal,
         stakedBal,
         profits,

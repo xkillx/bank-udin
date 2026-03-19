@@ -1,0 +1,102 @@
+<div class="modal-overlay" [class.open]="isOpen()" (click)="closeOnOverlay($event)">
+  <div class="modal-container">
+    <!-- Header -->
+    <div class="modal-header">
+      <div class="header-left">
+        <span class="material-symbols-outlined">remove_circle</span>
+        <h2>Withdraw UDIN</h2>
+      </div>
+      <button class="close-btn" (click)="close()">
+        <span class="material-symbols-outlined">close</span>
+      </button>
+    </div>
+
+    <!-- Content -->
+    <div class="modal-content">
+      <!-- Balance Display -->
+      <div class="balance-section">
+        <div class="balance-row">
+          <span class="balance-label">Bank Balance</span>
+          <span class="balance-value">{{ bankBalance() }} UDIN</span>
+        </div>
+        <div class="balance-row">
+          <span class="balance-label">Daily Limit Remaining</span>
+          <span
+            class="balance-value"
+            [class.limit-warning]="isNearLimit()"
+          >
+            {{ remainingLimit() }} UDIN
+          </span>
+        </div>
+      </div>
+
+      <!-- Daily Limit Progress -->
+      <div class="limit-progress" *ngIf="hasDailyLimit()">
+        <div class="progress-bar">
+          <div
+            class="progress-fill"
+            [style.width.%]="limitProgress()"
+            [class.warning]="isNearLimit()"
+          ></div>
+        </div>
+        <p class="progress-text">
+          {{ usedLimit() }} / {{ dailyLimit() }} UDIN used today
+        </p>
+      </div>
+
+      <!-- Input Section -->
+      <div class="input-section">
+        <label class="input-label">Amount to Withdraw</label>
+        <div class="input-wrapper">
+          <input
+            type="number"
+            class="amount-input"
+            placeholder="0.00"
+            [value]="amount()"
+            (input)="onAmountChange($event)"
+            [disabled]="isLoading()"
+          />
+          <button
+            class="max-btn"
+            (click)="setMaxAmount()"
+            [disabled]="isLoading()"
+          >
+            MAX
+          </button>
+          <span class="input-suffix">UDIN</span>
+        </div>
+        <p class="input-hint">
+          Available: {{ bankBalance() }} UDIN | Limit: {{ remainingLimit() }} UDIN
+        </p>
+      </div>
+
+      <!-- Validation Errors -->
+      <div class="error-message" *ngIf="errorMessage()">
+        <span class="material-symbols-outlined">error</span>
+        <span>{{ errorMessage() }}</span>
+      </div>
+
+      <!-- Action Button -->
+      <button
+        class="action-btn withdraw-btn"
+        [disabled]="!canWithdraw()"
+        (click)="handleWithdraw()"
+      >
+        <span class="material-symbols-outlined spinner" *ngIf="isLoading()">hourglass_empty</span>
+        <span *ngIf="!isLoading()">Withdraw {{ amount() || '0.00' }} UDIN</span>
+      </button>
+
+      <!-- Transaction Link -->
+      <a
+        class="tx-link"
+        *ngIf="lastTxHash()"
+        [href]="getPolygonscanUrl(lastTxHash()!)"
+        target="_blank"
+        rel="noopener"
+      >
+        <span class="material-symbols-outlined">open_in_new</span>
+        View Transaction
+      </a>
+    </div>
+  </div>
+</div>

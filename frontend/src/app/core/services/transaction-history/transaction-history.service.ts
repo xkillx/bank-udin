@@ -54,6 +54,42 @@ export class TransactionHistoryService {
   }
 
   /**
+   * Add a deposit transaction
+   */
+  addDeposit(txHash: string, amount: string): void {
+    const transaction: TransactionItem = {
+      id: this.generateId(),
+      type: 'Deposit',
+      amount: `-${amount} UDIN`,
+      date: new Date(),
+      timestamp: Date.now(),
+      hash: txHash,
+      kind: 'deposit',
+      status: 'success',
+    };
+
+    this.addTransaction(transaction);
+  }
+
+  /**
+   * Add a withdraw transaction
+   */
+  addWithdraw(txHash: string, amount: string): void {
+    const transaction: TransactionItem = {
+      id: this.generateId(),
+      type: 'Withdraw',
+      amount: `+${amount} UDIN`,
+      date: new Date(),
+      timestamp: Date.now(),
+      hash: txHash,
+      kind: 'withdraw',
+      status: 'success',
+    };
+
+    this.addTransaction(transaction);
+  }
+
+  /**
    * Add a transaction to the history
    */
   addTransaction(transaction: TransactionItem): void {
