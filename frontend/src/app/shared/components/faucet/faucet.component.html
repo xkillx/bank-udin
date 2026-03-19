@@ -1,36 +1,58 @@
 <div class="faucet-container" *ngIf="isConnected()">
-  <div class="faucet-banner">
+  <div class="faucet-banner" aria-label="UDIN Faucet">
+    <div class="faucet-glow" aria-hidden="true"></div>
     <div class="faucet-content">
       <div class="faucet-info">
+        <p class="faucet-kicker">Learning starter</p>
         <h3 class="faucet-title">
-          <span class="icon">💧</span>
+          <span class="material-symbols-outlined">water_drop</span>
           UDIN Faucet
         </h3>
         <p class="faucet-description">
-          Get free UDIN tokens to start learning about Islamic banking
+          Get free UDIN tokens to explore Islamic DeFi features before using your own funds.
         </p>
         <div class="faucet-stats">
           <span class="stat-item">
-            <strong>Amount:</strong> 100 UDIN per claim
+            <strong>Amount</strong>
+            <span>100 UDIN per claim</span>
           </span>
           <span class="stat-item">
-            <strong>Cooldown:</strong> 24 hours
+            <strong>Cooldown</strong>
+            <span>24 hours</span>
           </span>
           <span class="stat-item" *ngIf="showStats()">
-            <strong>Your Claims:</strong> {{ totalClaims() }}
+            <strong>Your claims</strong>
+            <span>{{ totalClaims() }}</span>
           </span>
         </div>
       </div>
 
       <div class="faucet-action">
+        <p
+          class="faucet-status"
+          [class.status-ready]="canClaim() && !isLoading()"
+          [class.status-cooldown]="!canClaim() && !isLoading()"
+          [class.status-loading]="isLoading()"
+        >
+          <span class="material-symbols-outlined status-icon">
+            {{ isLoading() ? 'hourglass_top' : (canClaim() ? 'check_circle' : 'schedule') }}
+          </span>
+          <span *ngIf="isLoading()">Processing claim...</span>
+          <span *ngIf="!isLoading() && canClaim()">Ready to claim now</span>
+          <span *ngIf="!isLoading() && !canClaim()">Next claim in {{ remainingTimeText() }}</span>
+        </p>
+
         <button
-          [class]="buttonClass()"
+          [class]="'claim-btn ' + buttonClass()"
           [disabled]="!canClaim() || isLoading()"
           (click)="handleClaim()"
         >
           <span *ngIf="isLoading()" class="spinner"></span>
+          <span *ngIf="!isLoading()" class="material-symbols-outlined btn-icon">add_circle</span>
           <span>{{ buttonText() }}</span>
         </button>
+
+        <p class="faucet-helper">One claim every 24 hours</p>
       </div>
     </div>
   </div>

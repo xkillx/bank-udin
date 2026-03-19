@@ -22,13 +22,12 @@ export class FaucetComponent implements OnInit, OnDestroy {
   readonly remainingTime = this.faucetService.remainingTime;
   readonly totalClaims = this.faucetService.totalClaims;
   readonly isConnected = this.walletService.isConnected;
+  readonly remainingTimeText = computed(() => this.faucetService.formatRemainingTime());
 
   // Computed display text
   readonly buttonText = computed(() => {
     if (this.isLoading()) return 'Processing...';
-    if (!this.canClaim()) {
-      return `Cooldown: ${this.faucetService.formatRemainingTime()}`;
-    }
+    if (!this.canClaim()) return 'Cooldown active';
     return 'Claim 100 UDIN';
   });
 

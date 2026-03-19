@@ -1,5 +1,6 @@
 import { Component } from '@angular/core';
 import { CommonModule } from '@angular/common';
+import { RouterLink } from '@angular/router';
 import { FaucetComponent } from '@shared/components/faucet/faucet.component';
 
 type ActivityItem = {
@@ -13,7 +14,7 @@ type ActivityItem = {
 @Component({
   selector: 'app-home',
   standalone: true,
-  imports: [CommonModule, FaucetComponent],
+  imports: [CommonModule, RouterLink, FaucetComponent],
   templateUrl: './home.component.html',
   styleUrls: ['./home.component.scss'],
 })
