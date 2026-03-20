@@ -219,3 +219,7 @@ test-results/
 # - Keep config.example.js but ignore config.js
 config.local.*
 settings.local.*
+
+# ============================================================
+# Project Specific
+# ============================================================

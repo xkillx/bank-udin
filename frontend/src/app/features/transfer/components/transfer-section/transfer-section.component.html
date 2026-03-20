@@ -1,0 +1,162 @@
+<div class="transfer-section">
+  <div class="transfer-section__header">
+    <h2 class="transfer-section__title">Transfer UDIN</h2>
+    <p class="transfer-section__subtitle">Send UDIN tokens to any Ethereum address</p>
+  </div>
+
+  <div class="transfer-section__form">
+    <!-- Recipient Address -->
+    <div class="form-group transfer-section__address-input">
+      <label for="recipient-address" class="form-label">
+        Recipient Address <span class="required">*</span>
+      </label>
+      <div class="input-with-icon">
+        <input
+          id="recipient-address"
+          type="text"
+          class="form-input"
+          [class.is-invalid]="addressError()"
+          [class.is-valid]="addressValid()"
+          placeholder="0x..."
+          [readonly]="isProcessing()"
+          [(ngModel)]="transferRequest().to"
+          (input)="validateAddress()"
+          (focus)="onAddressFocus()"
+          (paste)="onAddressPaste($event)"
+          autocomplete="off"
+        />
+        <div class="input-icon" *ngIf="addressValid()">
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20" fill="currentColor">
+            <path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z" clip-rule="evenodd" />
+          </svg>
+        </div>
+      </div>
+
+      <!-- Recent Addresses Dropdown -->
+      <div
+        *ngIf="showRecentAddresses() && recentAddresses().length > 0"
+        class="recent-addresses"
+      >
+        <div class="recent-addresses__header">Recent Addresses</div>
+        <div
+          *ngFor="let address of recentAddresses()"
+          class="recent-address-item"
+          (click)="selectAddress(address)"
+        >
+          <span class="recent-address__truncated">{{ truncateAddress(address) }}</span>
+          <span class="recent-address__full">{{ address }}</span>
+        </div>
+      </div>
+
+      <small *ngIf="addressError()" class="form-error">
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20" fill="currentColor">
+          <path fill-rule="evenodd" d="M18 10a8 8 0 11-16 0 8 8 0 0116 0zm-7 4a1 1 0 11-2 0 1 1 0 012 0zm-1-9a1 1 0 00-1 1v4a1 1 0 102 0V6a1 1 0 00-1-1z" clip-rule="evenodd" />
+        </svg>
+        {{ addressError() }}
+      </small>
+    </div>
+
+    <!-- Amount -->
+    <div class="form-group">
+      <label for="amount" class="form-label">
+        Amount (UDIN) <span class="required">*</span>
+      </label>
+      <div class="input-with-actions">
+        <input
+          id="amount"
+          type="number"
+          class="form-input"
+          [class.is-invalid]="amountError()"
+          [readonly]="isProcessing()"
+          placeholder="0.00"
+          [(ngModel)]="transferRequest().amount"
+          (input)="validateAmount()"
+          min="0"
+          step="0.01"
+        />
+        <div class="input-actions">
+          <button
+            class="action-button"
+            type="button"
+            (click)="setMaxAmount()"
+            [disabled]="isProcessing()"
+            title="Transfer entire balance"
+          >
+            MAX
+          </button>
+          <button
+            class="action-button"
+            type="button"
+            (click)="setHalfAmount()"
+            [disabled]="isProcessing()"
+            title="Transfer half of balance"
+          >
+            50%
+          </button>
+        </div>
+      </div>
+      <small *ngIf="amountError()" class="form-error">
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20" fill="currentColor">
+          <path fill-rule="evenodd" d="M18 10a8 8 0 11-16 0 8 8 0 0116 0zm-7 4a1 1 0 11-2 0 1 1 0 012 0zm-1-9a1 1 0 00-1 1v4a1 1 0 102 0V6a1 1 0 00-1-1z" clip-rule="evenodd" />
+        </svg>
+        {{ amountError() }}
+      </small>
+      <small *ngIf="!amountError() && transferRequest().amount" class="form-info">
+        Available: {{ userBalance() }} UDIN
+      </small>
+    </div>
+
+    <!-- Notes (Optional) -->
+    <div class="form-group">
+      <label for="notes" class="form-label">
+        Notes <span class="optional">(Optional)</span>
+      </label>
+      <input
+        id="notes"
+        type="text"
+        class="form-input"
+        placeholder="What's this transfer for?"
+        [disabled]="isProcessing()"
+        [(ngModel)]="transferRequest().notes"
+      />
+    </div>
+
+    <!-- Action Buttons -->
+    <div class="transfer-actions">
+      <button
+        class="btn btn-primary"
+        type="button"
+        (click)="openTransferModal()"
+        [disabled]="!canTransfer()"
+        [class.is-loading]="isProcessing()"
+      >
+        <ng-container *ngIf="!isProcessing()">
+          Continue to Transfer
+        </ng-container>
+        <ng-container *ngIf="isProcessing()">
+          <span class="spinner"></span>
+          Processing...
+        </ng-container>
+      </button>
+    </div>
+
+    <!-- Security Warning -->
+    <div class="security-warning">
+      <svg class="warning-icon" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20" fill="currentColor">
+        <path fill-rule="evenodd" d="M8.257 3.099c.765-1.36 2.722-1.36 3.486 0l5.58 9.92c.75 1.334-.213 2.98-1.742 2.98H4.42c-1.53 0-2.493-1.646-1.743-2.98l5.58-9.92zM11 13a1 1 0 11-2 0 1 1 0 012 0zm-1-8a1 1 0 00-1 1v3a1 1 0 002 0V6a1 1 0 00-1-1z" clip-rule="evenodd" />
+      </svg>
+      <div class="warning-content">
+        <p><strong>Warning:</strong> Transactions cannot be undone.</p>
+        <p>Only send to addresses you trust. Always verify the recipient address.</p>
+      </div>
+    </div>
+  </div>
+
+  <!-- Transfer Confirmation Modal -->
+  <app-transfer-modal
+    *ngIf="showConfirmationModal()"
+    [transferRequest]="transferRequest()"
+    (close)="showConfirmationModal.set(false)"
+    (confirm)="executeTransfer($event)"
+  />
+</div>
