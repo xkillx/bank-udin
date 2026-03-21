@@ -58,17 +58,28 @@
       </div>
 
       <!-- Action Button -->
-      <button
-        class="action-btn"
-        [class.approve-btn]="!isApproved()"
-        [class.deposit-btn]="isApproved()"
-        [disabled]="(!isApproved() && !canApprove()) || (isApproved() && !canDeposit())"
-        (click)="handleAction()"
-      >
-        <span class="material-symbols-outlined spinner" *ngIf="isLoading()">hourglass_empty</span>
-        <span *ngIf="!isLoading() && !isApproved()">Approve BankContract</span>
-        <span *ngIf="!isLoading() && isApproved()">Deposit {{ amount() || '0.00' }} UDIN</span>
-      </button>
+      @if (!isApproved()) {
+        <app-loading-button
+          [isLoading]="isLoading()"
+          [disabled]="!canApprove()"
+          variant="primary"
+          loadingText="Approving..."
+          (action)="handleAction()"
+        >
+          Approve BankContract
+        </app-loading-button>
+      } @else {
+        <app-loading-button
+          [isLoading]="isLoading()"
+          [disabled]="!canDeposit()"
+          variant="success"
+          [loadingText]="'Depositing ' + (amount() || '0.00') + ' UDIN...'"
+          icon="add_circle"
+          (action)="handleAction()"
+        >
+          Deposit {{ amount() || '0.00' }} UDIN
+        </app-loading-button>
+      }
 
       <!-- Transaction Link -->
       <a

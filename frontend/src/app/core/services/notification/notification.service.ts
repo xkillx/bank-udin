@@ -6,6 +6,7 @@ export interface Notification {
   type: NotificationType;
   duration?: number;
   timestamp: Date;
+  isDismissible?: boolean;
 }
 
 export enum NotificationType {
@@ -123,6 +124,60 @@ export class NotificationService {
       type: NotificationType.INFO,
       duration: 0, // Manual dismiss
     });
+  }
+
+  /**
+   * Show blockchain confirmation notification with pending state
+   * Returns notification ID for manual dismissal after confirmation
+   */
+  confirmingTransaction(
+    action: 'deposit' | 'withdraw' | 'transfer' | 'stake' | 'unstake' | 'claim' | 'faucet',
+    amount?: string
+  ): string {
+    const messages = {
+      deposit: amount ? `Depositing ${amount} UDIN...` : 'Depositing UDIN...',
+      withdraw: amount ? `Withdrawing ${amount} UDIN...` : 'Withdrawing UDIN...',
+      transfer: amount ? `Transferring ${amount} UDIN...` : 'Transferring UDIN...',
+      stake: amount ? `Staking ${amount} UDIN...` : 'Staking UDIN...',
+      unstake: amount ? `Unstaking ${amount} UDIN...` : 'Unstaking UDIN...',
+      claim: 'Claiming profits...',
+      faucet: 'Claiming faucet...',
+    };
+
+    const message = `Waiting for blockchain confirmation... ${messages[action]}`;
+
+    return this.showPersistent({
+      message,
+      type: NotificationType.INFO,
+      isDismissible: false,
+    });
+  }
+
+  /**
+   * Show a non-auto-dismissing notification
+   * Returns notification ID for manual dismissal
+   */
+  private showPersistent(config: {
+    message: string;
+    type: NotificationType;
+    isDismissible: boolean;
+  }): string {
+    const id = `notification-${this.notificationCounter++}`;
+    const notification: Notification & { isDismissible: boolean } = {
+      id,
+      message: config.message,
+      type: config.type,
+      duration: 0, // Manual dismiss only
+      timestamp: new Date(),
+      isDismissible: config.isDismissible,
+    };
+
+    this.notifications.update((notifications) => [
+      ...notifications,
+      notification as any,
+    ]);
+
+    return id;
   }
 
   /**

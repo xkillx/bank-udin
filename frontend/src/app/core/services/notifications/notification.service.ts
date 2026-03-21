@@ -13,8 +13,9 @@ export class NotificationService {
    * @param message - The message to display
    * @param type - The type of toast
    * @param duration - Auto-dismiss duration in milliseconds (default: 5000)
+   * @returns The toast ID for manual dismissal
    */
-  show(message: string, type: ToastType = 'info', duration: number = 5000): void {
+  show(message: string, type: ToastType = 'info', duration: number = 5000): number {
     const toast: Toast = {
       id: Date.now() + Math.random(),
       message,
@@ -29,6 +30,8 @@ export class NotificationService {
     if (duration > 0) {
       setTimeout(() => this.dismiss(toast.id), duration);
     }
+
+    return toast.id;
   }
 
   /**
@@ -57,6 +60,30 @@ export class NotificationService {
    */
   info(message: string): void {
     this.show(message, 'info');
+  }
+
+  /**
+   * Show blockchain confirmation notification with pending state
+   * Returns toast ID for manual dismissal after confirmation
+   */
+  confirmingTransaction(
+    action: 'deposit' | 'withdraw' | 'transfer' | 'stake' | 'unstake' | 'claim' | 'faucet',
+    amount?: string
+  ): number {
+    const messages = {
+      deposit: amount ? `Depositing ${amount} UDIN...` : 'Depositing UDIN...',
+      withdraw: amount ? `Withdrawing ${amount} UDIN...` : 'Withdrawing UDIN...',
+      transfer: amount ? `Transferring ${amount} UDIN...` : 'Transferring UDIN...',
+      stake: amount ? `Staking ${amount} UDIN...` : 'Staking UDIN...',
+      unstake: amount ? `Unstaking ${amount} UDIN...` : 'Unstaking UDIN...',
+      claim: 'Claiming profits...',
+      faucet: 'Claiming faucet...',
+    };
+
+    const message = `Waiting for blockchain confirmation... ${messages[action]}`;
+
+    // Show with duration 0 (manual dismiss only)
+    return this.show(message, 'info', 0);
   }
 
   /**

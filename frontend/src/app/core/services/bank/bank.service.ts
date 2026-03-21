@@ -84,10 +84,18 @@ export class BankService {
     this.currentOperation.set('deposit');
     this.isLoading.set(true);
 
+    let confirmingId: number | null = null;
+
     try {
-      this.notifications.info(`Depositing ${amount} UDIN... Please confirm the transaction in your wallet.`);
+      // Show confirming notification
+      confirmingId = this.notifications.confirmingTransaction('deposit', amount);
 
       const txHash = await this.contractsService.deposit(amount);
+
+      // Dismiss confirming notification
+      if (confirmingId !== null) {
+        this.notifications.dismiss(confirmingId);
+      }
 
       this.notifications.success(`Successfully deposited ${amount} UDIN into your bank account.`);
 
@@ -98,6 +106,11 @@ export class BankService {
       return { txHash, amount };
     } catch (error: any) {
       console.error('Deposit failed:', error);
+
+      // Dismiss confirming notification
+      if (confirmingId !== null) {
+        this.notifications.dismiss(confirmingId);
+      }
 
       // Handle user rejection
       if (error.code === 4001) {
@@ -124,10 +137,18 @@ export class BankService {
     this.currentOperation.set('withdraw');
     this.isLoading.set(true);
 
+    let confirmingId: number | null = null;
+
     try {
-      this.notifications.info(`Withdrawing ${amount} UDIN... Please confirm the transaction in your wallet.`);
+      // Show confirming notification
+      confirmingId = this.notifications.confirmingTransaction('withdraw', amount);
 
       const txHash = await this.contractsService.withdraw(amount);
+
+      // Dismiss confirming notification
+      if (confirmingId !== null) {
+        this.notifications.dismiss(confirmingId);
+      }
 
       this.notifications.success(`Successfully withdrew ${amount} UDIN from your bank account.`);
 
@@ -138,6 +159,11 @@ export class BankService {
       return { txHash, amount };
     } catch (error: any) {
       console.error('Withdrawal failed:', error);
+
+      // Dismiss confirming notification
+      if (confirmingId !== null) {
+        this.notifications.dismiss(confirmingId);
+      }
 
       // Handle user rejection
       if (error.code === 4001) {

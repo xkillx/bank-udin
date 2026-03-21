@@ -3,11 +3,12 @@ import { CommonModule } from '@angular/common';
 import { InvestmentPoolService } from '@core/services/investment-pool/investment-pool.service';
 import { WalletService } from '@core/services/wallet/wallet.service';
 import { TransactionHistoryService } from '@core/services/transaction-history/transaction-history.service';
+import { LoadingButtonComponent } from '../loading-button/loading-button.component';
 
 @Component({
   selector: 'app-stake-modal',
   standalone: true,
-  imports: [CommonModule],
+  imports: [CommonModule, LoadingButtonComponent],
   templateUrl: './stake-modal.component.html',
   styleUrls: ['./stake-modal.component.scss'],
 })

@@ -2,12 +2,13 @@ import { Component, inject, input, output, signal, computed } from '@angular/cor
 import { CommonModule } from '@angular/common';
 import { TransferService } from '../../services/transfer.service';
 import { NotificationService } from '@core/services/notification/notification.service';
+import { LoadingButtonComponent } from '@shared/components/loading-button/loading-button.component';
 import type { TransferRequest, TransferConfirmation } from '../../models/transfer-request.model';
 
 @Component({
   selector: 'app-transfer-modal',
   standalone: true,
-  imports: [CommonModule],
+  imports: [CommonModule, LoadingButtonComponent],
   templateUrl: './transfer-modal.component.html',
   styleUrls: ['./transfer-modal.component.scss'],
 })

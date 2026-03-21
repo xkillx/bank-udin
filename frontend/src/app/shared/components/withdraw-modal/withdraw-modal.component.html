@@ -77,14 +77,16 @@
       </div>
 
       <!-- Action Button -->
-      <button
-        class="action-btn withdraw-btn"
+      <app-loading-button
+        [isLoading]="isLoading()"
         [disabled]="!canWithdraw()"
-        (click)="handleWithdraw()"
+        variant="success"
+        [loadingText]="'Withdrawing ' + (amount() || '0.00') + ' UDIN...'"
+        icon="remove_circle"
+        (action)="handleWithdraw()"
       >
-        <span class="material-symbols-outlined spinner" *ngIf="isLoading()">hourglass_empty</span>
-        <span *ngIf="!isLoading()">Withdraw {{ amount() || '0.00' }} UDIN</span>
-      </button>
+        Withdraw {{ amount() || '0.00' }} UDIN
+      </app-loading-button>
 
       <!-- Transaction Link -->
       <a

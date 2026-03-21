@@ -3,11 +3,12 @@ import { CommonModule } from '@angular/common';
 import { BankService } from '@core/services/bank/bank.service';
 import { WalletService } from '@core/services/wallet/wallet.service';
 import { TransactionHistoryService } from '@core/services/transaction-history/transaction-history.service';
+import { LoadingButtonComponent } from '../loading-button/loading-button.component';
 
 @Component({
   selector: 'app-deposit-modal',
   standalone: true,
-  imports: [CommonModule],
+  imports: [CommonModule, LoadingButtonComponent],
   templateUrl: './deposit-modal.component.html',
   styleUrls: ['./deposit-modal.component.scss'],
 })

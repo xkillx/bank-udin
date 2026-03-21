@@ -111,9 +111,19 @@ export class TransferService {
   async executeTransfer(request: TransferRequest): Promise<TransferConfirmation> {
     this.isTransferring.set(true);
 
+    let confirmingId: string | null = null;
+
     try {
+      // Show confirming notification
+      confirmingId = this.notificationService.confirmingTransaction('transfer', request.amount);
+
       // Execute transfer via ContractsService
       const txHash = await this.contractsService.transferTokens(request.to, request.amount);
+
+      // Dismiss confirming notification
+      if (confirmingId !== null) {
+        this.notificationService.dismiss(confirmingId);
+      }
 
       // Add to transaction history using the new addTransfer method
       this.txHistoryService.addTransfer(
@@ -141,6 +151,12 @@ export class TransferService {
       };
     } catch (error: any) {
       console.error('Transfer failed:', error);
+
+      // Dismiss confirming notification
+      if (confirmingId !== null) {
+        this.notificationService.dismiss(confirmingId);
+      }
+
       this.notificationService.error(
         `Transfer failed: ${error.message || 'Unknown error'}`
       );

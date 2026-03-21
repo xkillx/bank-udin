@@ -1,0 +1,29 @@
+<button
+  [disabled]="isDisabled()"
+  (click)="handleClick()"
+  [class]="[
+    'loading-button',
+    'rounded-xl',
+    'font-bold',
+    'transition-all',
+    'duration-200',
+    'flex',
+    'items-center',
+    'justify-center',
+    'gap-2',
+    'disabled:opacity-50',
+    'disabled:cursor-not-allowed',
+    getVariantClass(),
+    getSizeClass()
+  ]"
+>
+  @if (isLoading()) {
+    <app-loading-spinner size="sm" color="white" />
+    <span>{{ loadingText() }}</span>
+  } @else {
+    @if (icon()) {
+      <span class="material-symbols-outlined text-[18px]">{{ icon() }}</span>
+    }
+    <ng-content />
+  }
+</button>

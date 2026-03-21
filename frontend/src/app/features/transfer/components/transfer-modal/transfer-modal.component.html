@@ -81,21 +81,16 @@
       >
         Cancel
       </button>
-      <button
-        class="btn btn-primary"
-        type="button"
-        (click)="executeTransfer()"
-        [disabled]="isConfirming()"
-        [class.is-loading]="isConfirming()"
+      <app-loading-button
+        [isLoading]="isConfirming()"
+        [disabled]="false"
+        variant="primary"
+        loadingText="Transferring..."
+        icon="send"
+        (action)="executeTransfer()"
       >
-        <ng-container *ngIf="!isConfirming()">
-          Confirm Transfer
-        </ng-container>
-        <ng-container *ngIf="isConfirming()">
-          <span class="spinner"></span>
-          Confirming...
-        </ng-container>
-      </button>
+        Confirm Transfer
+      </app-loading-button>
     </div>
   </div>
 </div>
