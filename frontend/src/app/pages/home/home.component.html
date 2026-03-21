@@ -151,32 +151,70 @@
             </thead>
 
             <tbody>
-              @for (item of activities; track item.hash) {
-                <tr class="activity-row border-b border-[#1f3c37] transition-colors hover:bg-[#17332f]">
-                  <td class="px-6 py-4">
-                    <div class="flex items-center gap-3">
-                      <div
-                        class="flex size-8 items-center justify-center rounded-full"
-                        [ngClass]="{
-                          'bg-primary/15 text-primary': item.kind === 'faucet',
-                          'bg-[#f3b332]/15 text-[#f3b332]': item.kind === 'stake',
-                          'bg-red-500/15 text-red-400': item.kind === 'transfer'
-                        }"
-                      >
-                        <span class="material-symbols-outlined text-[16px]">{{ item.kind === 'faucet' ? 'download' : item.kind === 'stake' ? 'account_balance' : 'upload' }}</span>
-                      </div>
-                      <span class="text-sm font-semibold text-slate-100">{{ item.type }}</span>
+              @if (isLoading()) {
+                <tr>
+                  <td colspan="5" class="px-6 py-12 text-center">
+                    <div class="flex flex-col items-center gap-3">
+                      <span class="material-symbols-outlined animate-spin text-3xl text-primary">refresh</span>
+                      <p class="text-sm font-semibold text-slate-400">Loading transactions...</p>
                     </div>
                   </td>
-                  <td class="px-6 py-4 text-sm font-bold text-slate-200">{{ item.amount }}</td>
-                  <td class="px-6 py-4 text-xs text-slate-400">{{ item.date }}</td>
-                  <td class="px-6 py-4">
-                    <span class="rounded border border-emerald-400/30 bg-emerald-400/10 px-2 py-1 text-[10px] font-black uppercase text-emerald-300">
-                      Success
-                    </span>
-                  </td>
-                  <td class="px-6 py-4 font-mono text-xs text-slate-500">{{ item.hash }}</td>
                 </tr>
+              } @else if (transactions().length === 0) {
+                <tr>
+                  <td colspan="5" class="px-6 py-12 text-center">
+                    <div class="flex flex-col items-center gap-3">
+                      <span class="material-symbols-outlined text-4xl text-slate-600">receipt_long</span>
+                      <p class="text-base font-semibold text-slate-400">No transactions yet</p>
+                      <p class="text-sm text-slate-500">Your transaction history will appear here</p>
+                      <div class="mt-4 flex gap-3">
+                        <button (click)="openDepositModal()" class="text-sm font-bold text-primary hover:underline">
+                          Make a Deposit
+                        </button>
+                        <span class="text-slate-600">•</span>
+                        <button routerLink="/learn" class="text-sm font-bold text-primary hover:underline">
+                          Learn How It Works
+                        </button>
+                      </div>
+                    </div>
+                  </td>
+                </tr>
+              } @else {
+                @for (item of transactions(); track item.id) {
+                  <tr class="activity-row border-b border-[#1f3c37] transition-colors hover:bg-[#17332f]">
+                    <td class="px-6 py-4">
+                      <div class="flex items-center gap-3">
+                        <div
+                          class="flex size-8 items-center justify-center rounded-full"
+                          [ngClass]="getIconClass(item.kind)"
+                        >
+                          <span class="material-symbols-outlined text-[16px]">{{ getIcon(item.kind) }}</span>
+                        </div>
+                        <span class="text-sm font-semibold text-slate-100">{{ item.type }}</span>
+                      </div>
+                    </td>
+                    <td class="px-6 py-4">
+                      <span class="text-sm font-bold" [ngClass]="getAmountClass(item.amount)">{{ item.amount }}</span>
+                    </td>
+                    <td class="px-6 py-4 text-xs text-slate-400">{{ transactionHistory.formatDate(item.date) }}</td>
+                    <td class="px-6 py-4">
+                      <span class="status-badge rounded border px-2 py-1 text-[10px] font-black uppercase" [ngClass]="getStatusClass(item.status)">
+                        {{ item.status === 'success' ? 'Confirmed' : item.status === 'pending' ? 'Pending' : 'Failed' }}
+                      </span>
+                    </td>
+                    <td class="px-6 py-4">
+                      <a
+                        [href]="transactionHistory.getPolygonscanUrl(item.hash)"
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        class="flex items-center gap-1 font-mono text-xs text-primary hover:text-primary-light transition-colors"
+                      >
+                        {{ transactionHistory.formatTxHash(item.hash) }}
+                        <span class="material-symbols-outlined text-[14px]">open_in_new</span>
+                      </a>
+                    </td>
+                  </tr>
+                }
               }
             </tbody>
           </table>

@@ -115,17 +115,13 @@ export class TransferService {
       // Execute transfer via ContractsService
       const txHash = await this.contractsService.transferTokens(request.to, request.amount);
 
-      // Add to transaction history
-      const fromAddress = this.walletService.address() || '';
-      await this.txHistoryService.addTransaction({
-        hash: txHash,
-        from: fromAddress,
-        to: request.to,
-        value: request.amount,
-        type: 'transfer_out',
-        status: 'pending',
-        timestamp: new Date(),
-      });
+      // Add to transaction history using the new addTransfer method
+      this.txHistoryService.addTransfer(
+        txHash,
+        request.amount,
+        'out', // outgoing transfer
+        request.to
+      );
 
       // Add to recent transfers
       this.addToRecentTransfers(request.to);

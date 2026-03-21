@@ -144,6 +144,41 @@ export class TransactionHistoryService {
   }
 
   /**
+   * Add a transfer transaction
+   */
+  addTransfer(
+    txHash: string,
+    amount: string,
+    direction: 'in' | 'out',
+    counterparty?: string
+  ): void {
+    const transaction: TransactionItem = {
+      id: this.generateId(),
+      type: direction === 'in' ? 'Transfer In' : 'Transfer Out',
+      amount: `${direction === 'in' ? '+' : '-'}${amount} UDIN`,
+      date: new Date(),
+      timestamp: Date.now(),
+      hash: txHash,
+      kind: 'transfer',
+      status: 'success',
+    };
+
+    this.addTransaction(transaction);
+  }
+
+  /**
+   * Update transaction status
+   */
+  updateTransactionStatus(txHash: string, status: 'pending' | 'success' | 'failed'): void {
+    const current = this.transactions();
+    const updated = current.map(tx =>
+      tx.hash === txHash ? { ...tx, status } : tx
+    );
+    this.transactions.set(updated);
+    this.saveToStorage();
+  }
+
+  /**
    * Add a transaction to the history
    */
   addTransaction(transaction: TransactionItem): void {

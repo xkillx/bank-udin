@@ -313,3 +313,45 @@ input[type='number']::-webkit-inner-spin-button {
     transform: translateY(0);
   }
 }
+
+// Transaction History Styling
+.status-badge {
+  transition: all 0.2s ease;
+}
+
+// Polygonscan link styling
+a[href*='polygonscan'] {
+  text-decoration: none;
+  transition: color 0.2s ease;
+
+  &:hover {
+    text-decoration: underline;
+  }
+}
+
+// Transaction icon styling
+.activity-row {
+  .material-symbols-outlined {
+    font-variation-settings:
+      'FILL' 0,
+      'wght' 500,
+      'GRAD' 0,
+      'opsz' 20;
+  }
+}
+
+// Responsive improvements for mobile
+@media (max-width: 768px) {
+  .activity-card {
+    font-size: 0.875rem;
+  }
+
+  .activity-row td {
+    padding: 0.75rem 1rem;
+  }
+
+  .status-badge {
+    font-size: 0.625rem;
+    padding: 0.25rem 0.5rem;
+  }
+}
