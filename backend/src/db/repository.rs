@@ -1,6 +1,10 @@
-use super::models::{PoolStats, RecentActivity, Transaction, UserSummary};
+use super::models::{
+    BlockchainEvent, FaucetClaim, IndexerState, PoolStats, ProfitClaim, ProfitDistribution,
+    RecentActivity, Stake, Transaction, Unstake, User, UserSummary,
+};
 use crate::error::AppError;
 use sqlx::{PgPool, Row};
+use uuid::Uuid;
 
 /// Repository for database operations
 #[derive(Clone)]
@@ -194,5 +198,315 @@ impl Repository {
             .collect();
 
         Ok(activity)
+    }
+
+    // ========== User Operations ==========
+
+    /// Get user by address
+    pub async fn get_user(&self, address: &str) -> Result<Option<User>, AppError> {
+        let row = sqlx::query(
+            r#"
+            SELECT id, address, created_at, updated_at, first_seen_block, first_seen_tx
+            FROM users
+            WHERE address = $1
+            "#,
+        )
+        .bind(address)
+        .fetch_optional(&self.pool)
+        .await?;
+
+        Ok(row.map(|row| User {
+            id: row.try_get("id").unwrap(),
+            address: row.try_get("address").unwrap(),
+            created_at: row.try_get("created_at").unwrap(),
+            updated_at: row.try_get("updated_at").unwrap(),
+            first_seen_block: row.try_get("first_seen_block").ok(),
+            first_seen_tx: row.try_get("first_seen_tx").ok(),
+        }))
+    }
+
+    /// Get or create user by address
+    pub async fn get_or_create_user(&self, address: &str) -> Result<User, AppError> {
+        // First try to get existing user
+        if let Some(user) = self.get_user(address).await? {
+            return Ok(user);
+        }
+
+        // Create new user
+        let row = sqlx::query(
+            r#"
+            INSERT INTO users (address)
+            VALUES ($1)
+            RETURNING id, address, created_at, updated_at, first_seen_block, first_seen_tx
+            "#,
+        )
+        .bind(address)
+        .fetch_one(&self.pool)
+        .await?;
+
+        Ok(User {
+            id: row.try_get("id").unwrap(),
+            address: row.try_get("address").unwrap(),
+            created_at: row.try_get("created_at").unwrap(),
+            updated_at: row.try_get("updated_at").unwrap(),
+            first_seen_block: row.try_get("first_seen_block").ok(),
+            first_seen_tx: row.try_get("first_seen_tx").ok(),
+        })
+    }
+
+    /// Update user's last seen block
+    pub async fn update_user_last_seen(
+        &self,
+        address: &str,
+        block_number: i64,
+        tx_hash: &str,
+    ) -> Result<(), AppError> {
+        sqlx::query(
+            r#"
+            UPDATE users
+            SET first_seen_block = COALESCE($2, first_seen_block),
+                first_seen_tx = COALESCE($3, first_seen_tx)
+            WHERE address = $1
+            "#,
+        )
+        .bind(address)
+        .bind(block_number)
+        .bind(tx_hash)
+        .execute(&self.pool)
+        .await?;
+
+        Ok(())
+    }
+
+    // ========== Blockchain Event Operations ==========
+
+    /// Insert a blockchain event
+    pub async fn insert_blockchain_event(&self, event: &BlockchainEvent) -> Result<Uuid, AppError> {
+        let row = sqlx::query(
+            r#"
+            INSERT INTO blockchain_events (
+                event_type, block_number, block_timestamp, tx_hash, tx_index, log_index,
+                contract_address, event_data, from_address, to_address, amount
+            )
+            VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11)
+            ON CONFLICT (block_number, tx_hash, log_index) DO NOTHING
+            RETURNING id
+            "#,
+        )
+        .bind(&event.event_type)
+        .bind(event.block_number)
+        .bind(event.block_timestamp)
+        .bind(&event.tx_hash)
+        .bind(event.tx_index)
+        .bind(event.log_index)
+        .bind(&event.contract_address)
+        .bind(&event.event_data)
+        .bind(&event.from_address)
+        .bind(&event.to_address)
+        .bind(&event.amount)
+        .fetch_optional(&self.pool)
+        .await?;
+
+        match row {
+            Some(row) => Ok(row.try_get("id")?),
+            None => Err(AppError::BadRequest("Event already exists".to_string())),
+        }
+    }
+
+    /// Get unprocessed blockchain events
+    pub async fn get_unprocessed_events(&self, limit: i64) -> Result<Vec<BlockchainEvent>, AppError> {
+        let rows = sqlx::query(
+            r#"
+            SELECT id, event_type, block_number, block_timestamp, tx_hash, tx_index, log_index,
+                   contract_address, event_data, from_address, to_address, amount,
+                   processed, processed_at, created_at
+            FROM blockchain_events
+            WHERE processed = false
+            ORDER BY block_number ASC
+            LIMIT $1
+            "#,
+        )
+        .bind(limit)
+        .fetch_all(&self.pool)
+        .await?;
+
+        rows.into_iter()
+            .map(|row| {
+                Ok(BlockchainEvent {
+                    id: row.try_get("id")?,
+                    event_type: row.try_get("event_type")?,
+                    block_number: row.try_get("block_number")?,
+                    block_timestamp: row.try_get("block_timestamp")?,
+                    tx_hash: row.try_get("tx_hash")?,
+                    tx_index: row.try_get("tx_index")?,
+                    log_index: row.try_get("log_index")?,
+                    contract_address: row.try_get("contract_address")?,
+                    event_data: row.try_get("event_data")?,
+                    from_address: row.try_get("from_address").ok(),
+                    to_address: row.try_get("to_address").ok(),
+                    amount: row.try_get("amount").ok(),
+                    processed: row.try_get("processed")?,
+                    processed_at: row.try_get("processed_at").ok(),
+                    created_at: row.try_get("created_at")?,
+                })
+            })
+            .collect()
+    }
+
+    /// Mark blockchain event as processed
+    pub async fn mark_event_processed(&self, event_id: Uuid) -> Result<(), AppError> {
+        sqlx::query(
+            r#"
+            UPDATE blockchain_events
+            SET processed = true, processed_at = NOW()
+            WHERE id = $1
+            "#,
+        )
+        .bind(event_id)
+        .execute(&self.pool)
+        .await?;
+
+        Ok(())
+    }
+
+    // ========== Staking Operations ==========
+
+    /// Insert a new stake record
+    pub async fn insert_stake(&self, stake: &Stake) -> Result<Uuid, AppError> {
+        let row = sqlx::query(
+            r#"
+            INSERT INTO stakes (user_address, amount, tx_hash, block_number, block_timestamp, is_active)
+            VALUES ($1, $2, $3, $4, $5, $6)
+            RETURNING id
+            "#,
+        )
+        .bind(&stake.user_address)
+        .bind(&stake.amount)
+        .bind(&stake.tx_hash)
+        .bind(stake.block_number)
+        .bind(stake.block_timestamp)
+        .bind(stake.is_active)
+        .fetch_one(&self.pool)
+        .await?;
+
+        Ok(row.try_get("id")?)
+    }
+
+    /// Get active stakes for a user
+    pub async fn get_active_stakes(&self, address: &str) -> Result<Vec<Stake>, AppError> {
+        let rows = sqlx::query(
+            r#"
+            SELECT id, user_address, amount, tx_hash, block_number, block_timestamp,
+                   is_active, unstaked_at, unstake_tx_hash, created_at
+            FROM stakes
+            WHERE user_address = $1 AND is_active = true
+            ORDER BY created_at DESC
+            "#,
+        )
+        .bind(address)
+        .fetch_all(&self.pool)
+        .await?;
+
+        rows.into_iter()
+            .map(|row| {
+                Ok(Stake {
+                    id: row.try_get("id")?,
+                    user_address: row.try_get("user_address")?,
+                    amount: row.try_get("amount")?,
+                    tx_hash: row.try_get("tx_hash").ok(),
+                    block_number: row.try_get("block_number").ok(),
+                    block_timestamp: row.try_get("block_timestamp").ok(),
+                    is_active: row.try_get("is_active")?,
+                    unstaked_at: row.try_get("unstaked_at").ok(),
+                    unstake_tx_hash: row.try_get("unstake_tx_hash").ok(),
+                    created_at: row.try_get("created_at")?,
+                })
+            })
+            .collect()
+    }
+
+    /// Insert a new unstake record
+    pub async fn insert_unstake(&self, unstake: &Unstake) -> Result<Uuid, AppError> {
+        let row = sqlx::query(
+            r#"
+            INSERT INTO unstakes (user_address, amount, stake_id, tx_hash, block_number, block_timestamp)
+            VALUES ($1, $2, $3, $4, $5, $6)
+            RETURNING id
+            "#,
+        )
+        .bind(&unstake.user_address)
+        .bind(&unstake.amount)
+        .bind(unstake.stake_id)
+        .bind(&unstake.tx_hash)
+        .bind(unstake.block_number)
+        .bind(unstake.block_timestamp)
+        .fetch_one(&self.pool)
+        .await?;
+
+        Ok(row.try_get("id")?)
+    }
+
+    // ========== Indexer State Operations ==========
+
+    /// Get indexer state for a contract
+    pub async fn get_indexer_state(
+        &self,
+        contract_name: &str,
+    ) -> Result<Option<IndexerState>, AppError> {
+        let row = sqlx::query(
+            r#"
+            SELECT id, contract_name, contract_address, last_block_number, last_block_hash,
+                   sync_status, last_sync_at, error_message, created_at, updated_at
+            FROM indexer_state
+            WHERE contract_name = $1
+            "#,
+        )
+        .bind(contract_name)
+        .fetch_optional(&self.pool)
+        .await?;
+
+        Ok(row.map(|row| IndexerState {
+            id: row.try_get("id").unwrap(),
+            contract_name: row.try_get("contract_name").unwrap(),
+            contract_address: row.try_get("contract_address").unwrap(),
+            last_block_number: row.try_get("last_block_number").unwrap(),
+            last_block_hash: row.try_get("last_block_hash").ok(),
+            sync_status: row.try_get("sync_status").unwrap(),
+            last_sync_at: row.try_get("last_sync_at").ok(),
+            error_message: row.try_get("error_message").ok(),
+            created_at: row.try_get("created_at").unwrap(),
+            updated_at: row.try_get("updated_at").unwrap(),
+        }))
+    }
+
+    /// Update or create indexer state
+    pub async fn upsert_indexer_state(&self, state: &IndexerState) -> Result<(), AppError> {
+        sqlx::query(
+            r#"
+            INSERT INTO indexer_state (
+                contract_name, contract_address, last_block_number, last_block_hash,
+                sync_status, last_sync_at, error_message
+            )
+            VALUES ($1, $2, $3, $4, $5, $6, $7)
+            ON CONFLICT (contract_name) DO UPDATE
+            SET last_block_number = EXCLUDED.last_block_number,
+                last_block_hash = EXCLUDED.last_block_hash,
+                sync_status = EXCLUDED.sync_status,
+                last_sync_at = EXCLUDED.last_sync_at,
+                error_message = EXCLUDED.error_message,
+                updated_at = NOW()
+            "#,
+        )
+        .bind(&state.contract_name)
+        .bind(&state.contract_address)
+        .bind(state.last_block_number)
+        .bind(&state.last_block_hash)
+        .bind(&state.sync_status)
+        .bind(state.last_sync_at)
+        .bind(&state.error_message)
+        .execute(&self.pool)
+        .await?;
+
+        Ok(())
     }
 }
