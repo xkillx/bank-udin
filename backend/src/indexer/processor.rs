@@ -42,6 +42,16 @@ impl EventProcessor {
                 // Also insert into faucet_claims table
                 self.insert_faucet_claim(event, user, amount).await?;
             }
+            super::events::EventData::Minting { ref to, ref amount, .. } => {
+                self.insert_transaction(
+                    event,
+                    TransactionType::Minting,
+                    None,
+                    Some(to.to_string()),
+                    Some(amount.to_string()),
+                )
+                .await?;
+            }
             super::events::EventData::Deposited { ref user, ref amount } => {
                 self.insert_transaction(
                     event,
@@ -65,6 +75,24 @@ impl EventProcessor {
                 .await?;
 
                 self.insert_bank_operation(event, user, "withdraw", amount).await?;
+            }
+            super::events::EventData::EmergencyWithdrawal { ref admin, ref amount } => {
+                self.insert_transaction(
+                    event,
+                    TransactionType::EmergencyWithdrawal,
+                    Some(admin.to_string()),
+                    None,
+                    Some(amount.to_string()),
+                )
+                .await?;
+            }
+            super::events::EventData::WithdrawalLimitUpdated { ref old_limit, ref new_limit } => {
+                // Just log this event, don't create a transaction
+                tracing::info!(
+                    "Withdrawal limit updated: {} -> {}",
+                    old_limit,
+                    new_limit
+                );
             }
             super::events::EventData::Staked { ref user, ref amount, .. } => {
                 self.insert_transaction(

@@ -1,22 +1,34 @@
+use super::metrics::{IndexerMetrics, MetricsSnapshot};
 use super::processor::EventProcessor;
+use super::parser::{parse_log, ContractType};
 use crate::config::PolygonConfig;
+use crate::db::IndexerRepository;
 use crate::error::AppError;
 use ethers::{
     providers::{Middleware, Provider, Http},
-    types::{Filter, Log, ValueOrArray, H256},
+    types::{Address, Filter, Log, ValueOrArray},
 };
-use std::time::Duration;
+use std::collections::HashMap;
+use std::time::{Duration, Instant};
 use tokio::time::interval;
 use tracing::{info, warn, error};
+
+/// Maximum number of retries for failed RPC calls
+const MAX_RETRIES: u32 = 3;
+
+/// Base delay for exponential backoff (in seconds)
+const BASE_RETRY_DELAY_SECS: u64 = 5;
 
 /// Event indexer - polls blockchain for new events
 pub struct EventIndexer {
     provider: Provider<Http>,
     processor: EventProcessor,
+    indexer_repo: IndexerRepository,
+    metrics: IndexerMetrics,
     config: PolygonConfig,
     poll_interval: Duration,
-    start_block: u64,
     current_block: u64,
+    contract_types: HashMap<Address, ContractType>,
 }
 
 impl EventIndexer {
@@ -25,119 +37,195 @@ impl EventIndexer {
         rpc_url: &str,
         config: PolygonConfig,
         processor: EventProcessor,
+        indexer_repo: IndexerRepository,
         start_block: u64,
         poll_interval_ms: u64,
     ) -> Result<Self, AppError> {
         let provider = Provider::<Http>::try_from(rpc_url)
             .map_err(|e| AppError::Blockchain(format!("Invalid RPC URL: {}", e)))?;
 
+        // Build contract address mapping
+        let mut contract_types = HashMap::new();
+
+        if let Some(ref addr) = config.udin_token_address {
+            if let Ok(address) = addr.parse() {
+                contract_types.insert(address, ContractType::UdinToken);
+                info!("Configured UDIN Token at: {}", addr);
+            }
+        }
+
+        if let Some(ref addr) = config.bank_contract_address {
+            if let Ok(address) = addr.parse() {
+                contract_types.insert(address, ContractType::Bank);
+                info!("Configured Bank Contract at: {}", addr);
+            }
+        }
+
+        if let Some(ref addr) = config.investment_pool_address {
+            if let Ok(address) = addr.parse() {
+                contract_types.insert(address, ContractType::InvestmentPool);
+                info!("Configured Investment Pool at: {}", addr);
+            }
+        }
+
+        if contract_types.is_empty() {
+            warn!("No contracts configured for indexing");
+        }
+
         Ok(Self {
             provider,
             processor,
+            indexer_repo,
+            metrics: IndexerMetrics::new(),
             config,
             poll_interval: Duration::from_millis(poll_interval_ms),
-            start_block,
             current_block: start_block,
+            contract_types,
         })
     }
 
     /// Run the indexer (blocking)
     pub async fn run(&mut self) -> Result<(), AppError> {
-        info!("Starting event indexer from block {}", self.start_block);
+        info!("Starting event indexer from block {}", self.current_block);
+        info!("Metrics tracking enabled");
 
-        // Get the current block number
-        match self.provider.get_block_number().await {
-            Ok(latest) => {
-                info!("Current blockchain block: {}", latest);
-                // Start from the configured block or the current block
-                self.current_block = self.start_block.min(latest.as_u64());
-            }
-            Err(e) => {
-                error!("Failed to get current block number: {}", e);
-                return Err(AppError::Blockchain(format!("Failed to get block number: {}", e)));
+        // Load last indexed block from database
+        if let Ok(last_block) = self.indexer_repo.get_last_indexed_block().await {
+            if last_block > 0 {
+                info!("Resuming from block: {}", last_block);
+                self.current_block = last_block + 1;
             }
         }
 
+        // Get the current block number from blockchain with retry
+        let latest_block = self.get_block_number_with_retry().await?;
+        info!("Current blockchain block: {}", latest_block);
+        self.current_block = self.current_block.min(latest_block);
+
         let mut ticker = interval(self.poll_interval);
+
+        // Log metrics summary every 10 syncs
+        let mut metrics_log_counter = 0;
 
         loop {
             ticker.tick().await;
 
-            if let Err(e) = self.sync_blocks().await {
-                error!("Error syncing blocks: {}", e);
+            match self.sync_blocks_with_retry().await {
+                Ok(_) => {
+                    metrics_log_counter += 1;
+                    if metrics_log_counter >= 10 {
+                        self.metrics.log_summary();
+                        metrics_log_counter = 0;
+                    }
+                }
+                Err(e) => {
+                    error!("Error syncing blocks: {}", e);
+                    // Metrics logging on error
+                    self.metrics.log_summary();
+                }
             }
         }
     }
 
-    /// Sync blocks from current to latest
-    async fn sync_blocks(&mut self) -> Result<(), AppError> {
-        let latest_block = match self.provider.get_block_number().await {
-            Ok(block) => block.as_u64(),
-            Err(e) => {
-                error!("Failed to get latest block: {}", e);
-                return Err(AppError::Blockchain(format!("Failed to get latest block: {}", e)));
-            }
-        };
+    /// Sync blocks from current to latest with retry logic
+    async fn sync_blocks_with_retry(&mut self) -> Result<(), AppError> {
+        let start_time = Instant::now();
 
-        if latest_block > self.current_block {
-            info!(
-                "Syncing blocks from {} to {}",
-                self.current_block,
-                latest_block
-            );
+        match self.sync_blocks().await {
+            Ok(blocks_synced) => {
+                // Record successful sync
+                let duration_ms = start_time.elapsed().as_millis() as u64;
+                self.metrics.record_sync_duration(duration_ms);
 
-            // Process in chunks to avoid RPC limits
-            let chunk_size = 1000u64;
-            let mut from = self.current_block;
-            let mut to = (from + chunk_size).min(latest_block);
-
-            while from <= latest_block {
-                match self.index_block_range(from, to).await {
-                    Ok(_) => {
-                        from = to + 1;
-                        to = (from + chunk_size).min(latest_block);
-                        self.current_block = from;
-                    }
-                    Err(e) => {
-                        error!("Error indexing blocks {}-{}: {}", from, to, e);
-                        // Wait before retry
-                        tokio::time::sleep(Duration::from_secs(5)).await;
-                    }
+                if blocks_synced > 0 {
+                    info!(
+                        "Successfully synced {} blocks in {}ms",
+                        blocks_synced, duration_ms
+                    );
                 }
             }
-
-            info!("Sync complete. Current block: {}", self.current_block);
+            Err(e) => {
+                error!("Failed to sync blocks: {}", e);
+                return Err(e);
+            }
         }
 
         Ok(())
     }
 
+    /// Sync blocks from current to latest
+    async fn sync_blocks(&mut self) -> Result<u64, AppError> {
+        let latest_block = self.get_block_number_with_retry().await?;
+
+        if latest_block < self.current_block {
+            return Ok(0);
+        }
+
+        let to = (self.current_block + 1000).min(latest_block);
+
+        info!(
+            "Syncing blocks from {} to {} ({} blocks to process)",
+            self.current_block,
+            to,
+            to - self.current_block + 1
+        );
+
+        // Index block range
+        let events_processed = self.index_block_range(self.current_block, to).await?;
+
+        // Update indexer state
+        if let Err(e) = self.indexer_repo.update_last_indexed_block(to).await {
+            warn!("Failed to update indexer state: {}", e);
+        }
+
+        // Record metrics
+        let blocks_synced = to - self.current_block + 1;
+        self.metrics.record_blocks(blocks_synced);
+
+        self.current_block = to + 1;
+
+        Ok(blocks_synced)
+    }
+
+    /// Get current block number with retry logic
+    async fn get_block_number_with_retry(&self) -> Result<u64, AppError> {
+        let mut retries = 0;
+
+        loop {
+            match self.provider.get_block_number().await {
+                Ok(block) => return Ok(block.as_u64()),
+                Err(e) => {
+                    retries += 1;
+
+                    if retries >= MAX_RETRIES {
+                        return Err(AppError::Blockchain(format!(
+                            "Failed to get block number after {} retries: {}",
+                            MAX_RETRIES, e
+                        )));
+                    }
+
+                    let delay = BASE_RETRY_DELAY_SECS * (1 << retries); // Exponential backoff
+                    warn!(
+                        "Retry {}/{}: Failed to get block number, retrying in {}s",
+                        retries, MAX_RETRIES, delay
+                    );
+
+                    tokio::time::sleep(Duration::from_secs(delay)).await;
+                }
+            }
+        }
+    }
+
     /// Index a range of blocks
-    async fn index_block_range(&self, from: u64, to: u64) -> Result<(), AppError> {
-        // Get logs for all contracts
-        let mut addresses = vec![];
-
-        if let Some(ref token_addr) = self.config.udin_token_address {
-            if let Ok(addr) = token_addr.parse() {
-                addresses.push(addr);
-            }
-        }
-
-        if let Some(ref bank_addr) = self.config.bank_contract_address {
-            if let Ok(addr) = bank_addr.parse() {
-                addresses.push(addr);
-            }
-        }
-
-        if let Some(ref pool_addr) = self.config.investment_pool_address {
-            if let Ok(addr) = pool_addr.parse() {
-                addresses.push(addr);
-            }
-        }
+    async fn index_block_range(&self, from: u64, to: u64) -> Result<u64, AppError> {
+        let addresses: Vec<Address> = self.contract_types
+            .keys()
+            .copied()
+            .collect();
 
         if addresses.is_empty() {
-            // No contracts configured, skip indexing
-            return Ok(());
+            warn!("No contracts configured for indexing");
+            return Ok(0);
         }
 
         let filter = Filter::new()
@@ -145,92 +233,95 @@ impl EventIndexer {
             .from_block(from)
             .to_block(to);
 
-        match self.provider.get_logs(&filter).await {
-            Ok(logs) => {
-                info!("Found {} events in blocks {}-{}", logs.len(), from, to);
+        let logs = self.provider.get_logs(&filter).await?;
 
-                for log in logs {
-                    if let Err(e) = self.process_log(log).await {
-                        error!("Error processing log: {}", e);
-                    }
+        if logs.is_empty() {
+            info!("No events found in blocks {}-{}", from, to);
+            return Ok(0);
+        }
+
+        info!("Found {} events in blocks {}-{}", logs.len(), from, to);
+
+        // Get block timestamps in batch to avoid repeated RPC calls
+        let mut block_timestamps: HashMap<u64, u64> = HashMap::new();
+        for log in &logs {
+            let block_num = log.block_number.unwrap_or_default().as_u64();
+            if !block_timestamps.contains_key(&block_num) {
+                if let Ok(Some(block)) = self.provider.get_block(block_num).await {
+                    block_timestamps.insert(block_num, block.timestamp.as_u64());
                 }
-            }
-            Err(e) => {
-                warn!("Failed to get logs for blocks {}-{}: {}", from, to, e);
             }
         }
 
-        Ok(())
+        // Process each log
+        let mut processed_count = 0;
+        let mut failed_count = 0;
+
+        for log in logs {
+            match self.process_log(&log, &block_timestamps).await {
+                Ok(_) => processed_count += 1,
+                Err(e) => {
+                    error!("Error processing log: {}", e);
+                    failed_count += 1;
+                }
+            }
+        }
+
+        // Record metrics
+        self.metrics.record_success(); // Count this as a successful batch operation
+
+        info!(
+            "Processed {} events successfully, {} failed",
+            processed_count,
+            failed_count
+        );
+
+        Ok(processed_count)
     }
 
     /// Process a single log entry
-    async fn process_log(&self, log: Log) -> Result<(), AppError> {
-        // Get the event signature from topics[0]
+    async fn process_log(
+        &self,
+        log: &Log,
+        block_timestamps: &HashMap<u64, u64>,
+    ) -> Result<(), AppError> {
+        // Validate log structure
         if log.topics.is_empty() {
             return Ok(());
         }
 
-        let event_signature = log.topics[0];
+        let block_num = log.block_number.unwrap_or_default().as_u64();
+        let block_timestamp = block_timestamps
+            .get(&block_num)
+            .copied()
+            .unwrap_or(0);
 
-        // Get block timestamp
-        let block = self
-            .provider
-            .get_block(log.block_number.unwrap_or_default())
-            .await?
-            .ok_or_else(|| AppError::NotFound("Block not found".to_string()))?;
+        // Determine contract type
+        let contract_type = self.contract_types
+            .get(&log.address)
+            .ok_or_else(|| AppError::BadRequest(format!("Unknown contract address: {:?}", log.address)))?;
 
-        let block_timestamp = block.timestamp;
+        // Parse event using ABI decoding
+        let indexed_event = parse_log(log, contract_type, block_timestamp)?;
 
-        // Parse the event based on signature
-        let indexed_event = self.parse_event(&log, event_signature, block_timestamp.as_u64())?;
+        // Store raw event in blockchain_events table
+        if let Err(e) = self.indexer_repo.insert_raw_event(log, block_timestamp, &indexed_event).await {
+            warn!("Failed to store raw event: {}", e);
+        }
 
-        // Process the event
+        // Process event (insert into derived tables)
         self.processor.process_event(&indexed_event).await?;
 
         Ok(())
     }
 
-    /// Parse a log into an indexed event
-    fn parse_event(
-        &self,
-        log: &Log,
-        event_signature: H256,
-        block_timestamp: u64,
-    ) -> Result<super::IndexedEvent, AppError> {
-        use ethers::utils::keccak256;
+    /// Get a snapshot of the current indexer metrics
+    pub fn get_metrics(&self) -> MetricsSnapshot {
+        self.metrics.get_snapshot()
+    }
 
-        // Note: This is a simplified version. In production, you'd use ethers-rs
-        // AbiEncoder/AbiDecoder for proper event parsing
-
-        let event_signatures = [
-            ("Transfer", "Transfer(address,address,uint256)"),
-            ("FaucetClaimed", "FaucetClaimed(address,uint256,uint256)"),
-            ("Deposited", "Deposited(address,uint256,uint256)"),
-            ("Withdrawn", "Withdrawn(address,uint256,uint256)"),
-            ("Staked", "Staked(address,uint256,uint256,uint256)"),
-            ("Unstaked", "Unstaked(address,uint256,uint256,uint256)"),
-            ("ProfitDistributed", "ProfitDistributed(address,uint256,uint256,uint256)"),
-            ("ProfitClaimed", "ProfitClaimed(address,uint256,uint256,uint256)"),
-        ];
-
-        let event_name = event_signatures
-            .iter()
-            .find(|(_, sig)| H256::from(keccak256(sig.as_bytes())) == event_signature)
-            .map(|(name, _)| name.to_string())
-            .unwrap_or_else(|| "Unknown".to_string());
-
-        // For MVP, we're storing raw data. In production, use proper ABI decoding
-        Ok(super::IndexedEvent {
-            tx_hash: log.transaction_hash.unwrap_or_default(),
-            block_number: log.block_number.unwrap_or_default().as_u64(),
-            block_timestamp,
-            contract_address: log.address,
-            event_name,
-            data: super::EventData::TokenTransfer {
-                from: ethers::types::Address::zero(),
-                to: ethers::types::Address::zero(),
-                value: ethers::types::U256::zero(),
-            },
-        })
+    /// Get a reference to the metrics instance (for advanced use)
+    pub fn metrics(&self) -> &IndexerMetrics {
+        &self.metrics
     }
 }

@@ -1,3 +1,4 @@
+mod abi;
 mod api;
 mod config;
 mod db;
@@ -10,10 +11,10 @@ use axum::{
     routing::get,
     Router,
 };
-use db::repository::Repository;
+use db::{repository::Repository, IndexerRepository};
 use std::net::SocketAddr;
 use tower_http::cors::{Any, CorsLayer};
-use tracing::info;
+use tracing::{info, error};
 
 #[tokio::main]
 async fn main() -> anyhow::Result<()> {
@@ -71,25 +72,31 @@ async fn main() -> anyhow::Result<()> {
         )
         .with_state(repository);
 
-    // Create indexer (optional, will be fully implemented in TD-19)
-    // TODO: Uncomment in TD-19
-    /*
+    // Create indexer repository
+    let indexer_repo = IndexerRepository::new(db_pool.clone());
+
+    // Create event processor
     let processor = indexer::processor::EventProcessor::new(db_pool.clone());
+
+    // Create and run indexer (background task)
+    info!("Initializing blockchain event indexer...");
     let mut event_indexer = indexer::EventIndexer::new(
         &config.polygon.rpc_url,
         config.polygon.clone(),
         processor,
+        indexer_repo,
         config.indexer.start_block,
         config.indexer.poll_interval_ms,
     ).await?;
 
-    // Spawn indexer task
+    // Spawn indexer as background task
+    info!("Spawning event indexer as background task...");
     tokio::spawn(async move {
         if let Err(e) = event_indexer.run().await {
             error!("Indexer error: {}", e);
         }
     });
-    */
+    info!("Event indexer started successfully");
 
     // Bind to address
     let bind_address = config.bind_address();

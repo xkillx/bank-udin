@@ -26,6 +26,11 @@ pub enum EventData {
         user: Address,
         amount: U256,
     },
+    Minting {
+        to: Address,
+        amount: U256,
+        total_supply: U256,
+    },
     Deposited {
         user: Address,
         amount: U256,
@@ -33,6 +38,14 @@ pub enum EventData {
     Withdrawn {
         user: Address,
         amount: U256,
+    },
+    EmergencyWithdrawal {
+        admin: Address,
+        amount: U256,
+    },
+    WithdrawalLimitUpdated {
+        old_limit: U256,
+        new_limit: U256,
     },
     Staked {
         user: Address,
@@ -65,11 +78,20 @@ impl fmt::Display for EventData {
             EventData::FaucetClaimed { user, amount } => {
                 write!(f, "FaucetClaimed: {} claimed {}", user, amount)
             }
+            EventData::Minting { to, amount, .. } => {
+                write!(f, "Minting: {} minted {}", to, amount)
+            }
             EventData::Deposited { user, amount } => {
                 write!(f, "Deposited: {} deposited {}", user, amount)
             }
             EventData::Withdrawn { user, amount } => {
                 write!(f, "Withdrawn: {} withdrew {}", user, amount)
+            }
+            EventData::EmergencyWithdrawal { admin, amount } => {
+                write!(f, "EmergencyWithdrawal: {} withdrew {}", admin, amount)
+            }
+            EventData::WithdrawalLimitUpdated { old_limit, new_limit } => {
+                write!(f, "WithdrawalLimitUpdated: {} -> {}", old_limit, new_limit)
             }
             EventData::Staked { user, amount, .. } => {
                 write!(f, "Staked: {} staked {}", user, amount)

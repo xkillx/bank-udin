@@ -509,4 +509,168 @@ impl Repository {
 
         Ok(())
     }
+
+    // ===== Indexer Repository Methods =====
+
+    /// Get the last indexed block number
+    pub async fn get_last_indexed_block(&self) -> Result<u64, AppError> {
+        let row = sqlx::query!(
+            "SELECT MAX(last_block_number) as last_block FROM indexer_state"
+        )
+        .fetch_one(&self.pool)
+        .await?;
+
+        Ok(row.last_block.unwrap_or(0) as u64)
+    }
+
+    /// Update the last indexed block number
+    pub async fn update_last_indexed_block(&self, block: u64) -> Result<(), AppError> {
+        // Update all contracts to the same block (simplified approach)
+        sqlx::query!(
+            "UPDATE indexer_state SET last_block_number = $1, updated_at = NOW()",
+            block as i64
+        )
+        .execute(&self.pool)
+        .await?;
+
+        Ok(())
+    }
+
+    /// Insert raw event log into blockchain_events table
+    pub async fn insert_raw_event(
+        &self,
+        log: &ethers::types::Log,
+        block_timestamp: u64,
+        indexed_event: &crate::indexer::events::IndexedEvent,
+    ) -> Result<(), AppError> {
+        use chrono::{DateTime, Utc};
+        use serde_json::json;
+
+        let timestamp = DateTime::<Utc>::from_timestamp(block_timestamp as i64, 0)
+            .unwrap_or_else(|| Utc::now());
+
+        // Convert log to JSON
+        let event_data = json!({
+            "topics": log.topics.iter().map(|t| format!("{:?}", t)).collect::<Vec<_>>(),
+            "data": format!("0x{}", hex::encode(&log.data.to_vec())),
+            "event_name": indexed_event.event_name,
+        });
+
+        sqlx::query(
+            r#"
+            INSERT INTO blockchain_events (
+                event_type, block_number, block_timestamp, tx_hash, tx_index, log_index,
+                contract_address, event_data, from_address, to_address, amount, processed
+            ) VALUES (
+                $1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, false
+            )
+            ON CONFLICT (block_number, tx_hash, log_index) DO NOTHING
+            "#
+        )
+        .bind(indexed_event.event_name.to_lowercase())
+        .bind(log.block_number.unwrap_or_default().as_u64() as i64)
+        .bind(timestamp)
+        .bind(format!("{:?}", log.transaction_hash.unwrap_or_default()))
+        .bind(log.transaction_index.unwrap_or_default().as_u32() as i32)
+        .bind(log.log_index.unwrap_or_default().as_u32() as i32)
+        .bind(format!("{:?}", log.address))
+        .bind(event_data)
+        .bind(None::<String>)  // from_address (could extract from indexed_event if needed)
+        .bind(None::<String>)  // to_address
+        .bind(None::<String>)  // amount
+        .execute(&self.pool)
+        .await?;
+
+        Ok(())
+    }
+}
+
+/// Indexer-specific repository for sync state management
+#[derive(Clone)]
+pub struct IndexerRepository {
+    pool: PgPool,
+}
+
+impl IndexerRepository {
+    /// Create a new indexer repository
+    pub fn new(pool: PgPool) -> Self {
+        Self { pool }
+    }
+
+    /// Get the database pool
+    pub fn get_pool(&self) -> &PgPool {
+        &self.pool
+    }
+
+    /// Get the last indexed block number
+    pub async fn get_last_indexed_block(&self) -> Result<u64, AppError> {
+        let row = sqlx::query!(
+            "SELECT MAX(last_block_number) as last_block FROM indexer_state"
+        )
+        .fetch_one(&self.pool)
+        .await?;
+
+        Ok(row.last_block.unwrap_or(0) as u64)
+    }
+
+    /// Update the last indexed block number
+    pub async fn update_last_indexed_block(&self, block: u64) -> Result<(), AppError> {
+        // Update all contracts to the same block (simplified approach)
+        sqlx::query!(
+            "UPDATE indexer_state SET last_block_number = $1, updated_at = NOW()",
+            block as i64
+        )
+        .execute(&self.pool)
+        .await?;
+
+        Ok(())
+    }
+
+    /// Insert raw event log into blockchain_events table
+    pub async fn insert_raw_event(
+        &self,
+        log: &ethers::types::Log,
+        block_timestamp: u64,
+        indexed_event: &crate::indexer::events::IndexedEvent,
+    ) -> Result<(), AppError> {
+        use chrono::{DateTime, Utc};
+        use serde_json::json;
+
+        let timestamp = DateTime::<Utc>::from_timestamp(block_timestamp as i64, 0)
+            .unwrap_or_else(|| Utc::now());
+
+        // Convert log to JSON
+        let event_data = json!({
+            "topics": log.topics.iter().map(|t| format!("{:?}", t)).collect::<Vec<_>>(),
+            "data": format!("0x{}", hex::encode(&log.data.to_vec())),
+            "event_name": indexed_event.event_name,
+        });
+
+        sqlx::query(
+            r#"
+            INSERT INTO blockchain_events (
+                event_type, block_number, block_timestamp, tx_hash, tx_index, log_index,
+                contract_address, event_data, from_address, to_address, amount, processed
+            ) VALUES (
+                $1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, false
+            )
+            ON CONFLICT (block_number, tx_hash, log_index) DO NOTHING
+            "#
+        )
+        .bind(indexed_event.event_name.to_lowercase())
+        .bind(log.block_number.unwrap_or_default().as_u64() as i64)
+        .bind(timestamp)
+        .bind(format!("{:?}", log.transaction_hash.unwrap_or_default()))
+        .bind(log.transaction_index.unwrap_or_default().as_u32() as i32)
+        .bind(log.log_index.unwrap_or_default().as_u32() as i32)
+        .bind(format!("{:?}", log.address))
+        .bind(event_data)
+        .bind(None::<String>)  // from_address (could extract from indexed_event if needed)
+        .bind(None::<String>)  // to_address
+        .bind(None::<String>)  // amount
+        .execute(&self.pool)
+        .await?;
+
+        Ok(())
+    }
 }

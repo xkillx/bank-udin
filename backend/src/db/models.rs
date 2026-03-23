@@ -8,8 +8,10 @@ use uuid::Uuid;
 pub enum TransactionType {
     TokenTransfer,
     FaucetClaim,
+    Minting,
     Deposit,
     Withdraw,
+    EmergencyWithdrawal,
     Stake,
     Unstake,
     ProfitDistributed,
