@@ -8,7 +8,7 @@ mod telemetry;
 
 use axum::{
     http::Method,
-    routing::get,
+    routing::{get, post},
     Router,
 };
 use db::{repository::Repository, IndexerRepository};
@@ -48,7 +48,40 @@ async fn main() -> anyhow::Result<()> {
         // Health check
         .route("/health", get(api::health_check))
 
-        // API v1 routes
+        // Dashboard endpoints
+        .route("/api/v1/dashboard/stats", get(api::get_dashboard_stats))
+        .route("/api/v1/dashboard/timeseries", get(api::get_timeseries_data))
+        .route(
+            "/api/v1/dashboard/transaction-distribution",
+            get(api::get_transaction_distribution),
+        )
+        .route("/api/v1/dashboard/top-users", get(api::get_top_users))
+
+        // Report endpoints
+        .route(
+            "/api/v1/reports/faucet-usage",
+            get(api::get_faucet_usage_report),
+        )
+        .route(
+            "/api/v1/reports/pool-performance",
+            get(api::get_pool_performance_report),
+        )
+
+        // Export endpoints
+        .route("/api/v1/exports/json", post(api::export_json))
+        .route("/api/v1/exports/csv", post(api::export_csv))
+
+        // Real-time endpoints
+        .route(
+            "/api/v1/realtime/transactions",
+            get(api::get_live_transactions),
+        )
+        .route(
+            "/api/v1/realtime/indexer-status",
+            get(api::get_indexer_status),
+        )
+
+        // Existing API v1 routes
         .route(
             "/api/v1/transactions/{address}",
             get(api::get_user_transactions),
@@ -107,6 +140,16 @@ async fn main() -> anyhow::Result<()> {
     info!("Server starting on http://{}", socket_addr);
     info!("Available endpoints:");
     info!("  GET  /health");
+    info!("  GET  /api/v1/dashboard/stats");
+    info!("  GET  /api/v1/dashboard/timeseries");
+    info!("  GET  /api/v1/dashboard/transaction-distribution");
+    info!("  GET  /api/v1/dashboard/top-users");
+    info!("  GET  /api/v1/reports/faucet-usage");
+    info!("  GET  /api/v1/reports/pool-performance");
+    info!("  POST /api/v1/exports/json");
+    info!("  POST /api/v1/exports/csv");
+    info!("  GET  /api/v1/realtime/transactions");
+    info!("  GET  /api/v1/realtime/indexer-status");
     info!("  GET  /api/v1/transactions/:address");
     info!("  GET  /api/v1/users/:address/summary");
     info!("  GET  /api/v1/pool/stats");
