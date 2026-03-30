@@ -6,26 +6,26 @@ module.exports = {
   theme: {
     extend: {
       colors: {
-        // Bank Udin brand colors
+        // Bank Udin design tokens (aligned with UI reference)
         primary: {
-          DEFAULT: '#10b981', // Emerald green
-          light: '#34d399',
-          dark: '#059669',
+          DEFAULT: '#13eccf',
+          light: '#42f1d8',
+          dark: '#0cbda8',
         },
         secondary: {
-          DEFAULT: '#d4af37', // Gold/bronze
-          light: '#f4cf67',
-          dark: '#b8962e',
+          DEFAULT: '#fbbf24',
+          light: '#fcd34d',
+          dark: '#d49a0f',
         },
         background: {
-          DEFAULT: '#1a1a1a', // Dark charcoal
-          card: '#2d2d2d',
-          lighter: '#3d3d3d',
+          DEFAULT: '#10221f',
+          card: '#1a2e2a',
+          lighter: '#243a35',
         },
         text: {
-          primary: '#ffffff',
-          secondary: '#a0a0a0',
-          muted: '#6b7280',
+          primary: '#f1f5f9',
+          secondary: '#cbd5e1',
+          muted: '#94a3b8',
         },
         status: {
           success: '#10b981',
@@ -35,7 +35,7 @@ module.exports = {
         },
       },
       fontFamily: {
-        sans: ['Inter', 'system-ui', 'sans-serif'],
+        sans: ['Public Sans', 'system-ui', 'sans-serif'],
       },
       spacing: {
         '18': '4.5rem',

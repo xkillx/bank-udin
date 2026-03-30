@@ -5,10 +5,11 @@ export const environment = {
     polygonAmoy: 'https://rpc-amoy.polygon.technology',
   },
   contracts: {
-    // TODO: Update these with actual deployed contract addresses
-    udinToken: '0x0000000000000000000000000000000000000000',
-    bank: '0x0000000000000000000000000000000000000000',
-    investmentPool: '0x0000000000000000000000000000000000000000',
+    // Deployed to Polygon Amoy Testnet (2026-03-31)
+    // TODO: Update with mainnet addresses when deploying to production
+    udinToken: '0x39226D7Bf6230a4Ba6683cc94a3F6B84B28Dd509',
+    bank: '0xd3A46Bb6a61c15f2C3Ced350414E35B989D8eF2c',
+    investmentPool: '0x5D44F0f5F6f130DfAD2F0D499dA09eb0f3013c77',
   },
   blockExplorer: 'https://polygonscan.com',
   chainId: 137, // Polygon mainnet

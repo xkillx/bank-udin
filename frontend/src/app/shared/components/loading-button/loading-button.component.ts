@@ -36,19 +36,19 @@ export class LoadingButtonComponent {
 
   getVariantClass(): string {
     const variants = {
-      primary: 'bg-primary hover:bg-primary-light text-dark-100',
-      secondary: 'bg-slate-700 hover:bg-slate-600 text-white',
-      danger: 'bg-red-500 hover:bg-red-600 text-white',
-      success: 'bg-emerald-500 hover:bg-emerald-600 text-white',
+      primary: 'variant-primary',
+      secondary: 'variant-secondary',
+      danger: 'variant-danger',
+      success: 'variant-success',
     };
     return variants[this.variant()];
   }
 
   getSizeClass(): string {
     const sizes = {
-      sm: 'px-3 py-1.5 text-sm',
-      md: 'px-4 py-2 text-base',
-      lg: 'px-6 py-3 text-lg',
+      sm: 'size-sm',
+      md: 'size-md',
+      lg: 'size-lg',
     };
     return sizes[this.size()];
   }

@@ -1,4 +1,4 @@
-<nav class="top-nav sticky top-0 z-50 border-b border-[#1e3a36] bg-[#0a1f1d]/90 backdrop-blur-md">
+<nav class="top-nav sticky top-0 z-50 border-b border-[#283936] bg-[#10221f]/80 backdrop-blur-md">
   <div class="relative mx-auto flex h-20 w-full max-w-7xl items-center justify-between px-4 md:px-8">
     <a routerLink="/dashboard" class="group flex items-center gap-3">
       <div class="flex size-11 items-center justify-center rounded-xl border border-primary/30 bg-primary/10 text-primary transition-all group-hover:scale-105 group-hover:bg-primary/20">
@@ -26,7 +26,7 @@
     <div class="flex items-center gap-3">
       <button
         (click)="toggleTheme()"
-        class="theme-toggle-btn hidden size-10 items-center justify-center rounded-lg border border-[#244540] text-slate-100 transition-colors hover:border-primary hover:text-primary md:flex"
+        class="theme-toggle-btn hidden size-10 items-center justify-center rounded-lg border border-[#283936] text-slate-100 transition-colors hover:border-primary hover:text-primary md:flex"
         [attr.aria-label]="currentTheme() === 'dark' ? 'Switch to light mode' : 'Switch to dark mode'"
       >
         <span class="material-symbols-outlined text-[20px]">{{ currentTheme() === 'dark' ? 'light_mode' : 'dark_mode' }}</span>
@@ -36,7 +36,7 @@
         <button
           (click)="openFaucetModal()"
           [disabled]="!canClaim() || isLoading()"
-          class="faucet-nav-btn hidden items-center gap-2 rounded-lg border border-[#244540] px-3 py-2 text-sm font-semibold text-slate-100 transition-all hover:border-primary hover:text-primary md:flex"
+          class="faucet-nav-btn hidden items-center gap-2 rounded-lg border border-[#283936] px-3 py-2 text-sm font-semibold text-slate-100 transition-all hover:border-primary hover:text-primary md:flex"
           [class.opacity-50]="!canClaim() || isLoading()"
           [class.cursor-wait]="isLoading()"
           [attr.aria-label]="canClaim() ? 'Claim 100 UDIN from faucet' : 'Faucet on cooldown'"
@@ -52,7 +52,7 @@
       <app-wallet-connector></app-wallet-connector>
       <button
         (click)="toggleMenu()"
-        class="flex size-10 items-center justify-center rounded-lg border border-[#244540] text-slate-100 transition-colors hover:border-primary hover:text-primary md:hidden"
+        class="flex size-10 items-center justify-center rounded-lg border border-[#283936] text-slate-100 transition-colors hover:border-primary hover:text-primary md:hidden"
         aria-label="Toggle menu"
       >
         <span class="material-symbols-outlined text-xl">menu</span>
@@ -61,11 +61,11 @@
   </div>
 
   @if (isMenuOpen) {
-    <div class="mobile-nav-panel border-t border-[#1e3a36] bg-[#0c2623] px-4 py-4 md:hidden">
+    <div class="mobile-nav-panel border-t border-[#283936] bg-[#152825] px-4 py-4 md:hidden">
       <div class="mx-auto flex w-full max-w-7xl flex-col gap-2">
         <button
           (click)="toggleTheme()"
-          class="theme-toggle-btn mobile-theme-toggle flex items-center justify-between rounded-lg border border-[#244540] px-3 py-2 text-sm font-semibold text-slate-200 transition-colors hover:border-primary hover:text-primary"
+          class="theme-toggle-btn mobile-theme-toggle flex items-center justify-between rounded-lg border border-[#283936] px-3 py-2 text-sm font-semibold text-slate-200 transition-colors hover:border-primary hover:text-primary"
         >
           Theme
           <span class="inline-flex items-center gap-1 font-bold">

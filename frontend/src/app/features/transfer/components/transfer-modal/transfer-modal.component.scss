@@ -2,6 +2,7 @@
   position: fixed;
   inset: 0;
   background: rgba(0, 0, 0, 0.8);
+  backdrop-filter: blur(4px);
   display: flex;
   align-items: center;
   justify-content: center;
@@ -40,6 +41,7 @@
   gap: 10px;
   font-size: 20px;
   font-weight: 600;
+  letter-spacing: -0.01em;
   color: var(--text-primary, #ffffff);
   margin: 0;
 
@@ -134,6 +136,7 @@
     font-weight: 500;
     text-align: right;
     word-break: break-all;
+    font-variant-numeric: tabular-nums;
 
     &--large {
       font-size: 24px;
@@ -241,6 +244,10 @@
 .modal-footer {
   display: flex;
   gap: 12px;
+  position: sticky;
+  bottom: 0;
+  z-index: 2;
+  background: var(--card-bg, #2d2d2d);
   padding: 20px 24px;
   border-top: 1px solid var(--border-color, #404040);
   flex-shrink: 0;

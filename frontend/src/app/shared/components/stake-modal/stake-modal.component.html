@@ -52,11 +52,13 @@
             [value]="amount()"
             (input)="onAmountChange($event)"
             [disabled]="isLoading()"
+            inputmode="decimal"
             min="1"
             max="100000"
-            step="0.01"
+            step="any"
+            aria-label="Stake amount"
           />
-          <button class="max-button" (click)="setMaxAmount()" [disabled]="isLoading()">
+          <button class="max-button" (click)="setMaxAmount()" [disabled]="isLoading() || !hasAvailableBalance()">
             MAX
           </button>
         </div>
@@ -114,7 +116,7 @@
           loadingText="Approving..."
           (action)="handleAction()"
         >
-          Approve UDIN
+          Approve InvestmentPool
         </app-loading-button>
       } @else {
         <app-loading-button
@@ -125,7 +127,7 @@
           icon="add"
           (action)="handleAction()"
         >
-          Stake {{ amount() || '0.00' }} UDIN
+          {{ stakeButtonLabel() }}
         </app-loading-button>
       }
     </div>

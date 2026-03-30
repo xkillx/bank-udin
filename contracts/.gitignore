@@ -65,6 +65,7 @@ deployment/
 broadcast/
 
 # Environment files (if contracts-specific)
+.env
 .env.local
 .env.*.local
 

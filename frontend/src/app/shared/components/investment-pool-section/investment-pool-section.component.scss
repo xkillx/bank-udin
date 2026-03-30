@@ -1,521 +1,354 @@
+:host {
+  display: block;
+}
+
+.material-symbols-outlined {
+  font-variation-settings:
+    'FILL' 0,
+    'wght' 600,
+    'GRAD' 0,
+    'opsz' 24;
+}
+
 .investment-pool-section {
-  --ip-shell-bg: #0f2623;
-  --ip-shell-border: #23433f;
-  --ip-title: #43d6a7;
-  --ip-body: #bdd9d2;
-  --ip-muted: #88aaa3;
-  --ip-label: #8fb0a8;
-  --ip-card-bg: #15302c;
-  --ip-card-border: #2b4d47;
-  --ip-success: #2fd39b;
-  --ip-info: #61a7ff;
-  --ip-warn: #eab85e;
-  --ip-action: #1d3a35;
-  --ip-btn-text: #daf2ea;
-  --ip-card-grad-start: #1b3c36;
-  --ip-card-grad-end: #132e2a;
-  --ip-shell-glow-top: #1f4a40;
-  --ip-shell-glow-bottom: #18333c;
-  --ip-shell-shadow: rgba(0, 0, 0, 0.36);
-  --ip-pill-border: #2f8e74;
-  --ip-pill-bg: #18473c;
-  --ip-pill-text: #9de8cc;
-  --ip-trigger-border: #2f8e74;
-  --ip-trigger-bg: #173f36;
-  --ip-trigger-color: #80e8c2;
-  --ip-trigger-bg-hover: #1d5245;
-  --ip-trigger-border-hover: #45b08f;
-  --ip-tooltip-bg: #081d1a;
-  --ip-tooltip-border: #1f6453;
-  --ip-tooltip-title: #9af3d0;
-  --ip-tooltip-text: #d8efe7;
-  --ip-tooltip-dot: #62d3ad;
-  --ip-tooltip-shadow: rgba(0, 0, 0, 0.35);
-  --ip-stat-value: #e7f7f3;
-  --ip-card-hover-shadow: rgba(16, 48, 41, 0.35);
-  --ip-invest-hover: #2f8d72;
-  --ip-pool-hover: #4a7fb8;
-  --ip-share-hover: #c2984a;
-  --ip-profit-hover: #2b9a79;
-  --ip-staked-bg: #19443b;
-  --ip-staked-border: #2f8d72;
-  --ip-pool-bg: #1b3552;
-  --ip-pool-border: #2e5e96;
-  --ip-share-bg: #4b3a1d;
-  --ip-share-border: #8d6b34;
-  --ip-profit-bg: #184137;
-  --ip-profit-border: #2e876d;
-  --ip-claim-bg-start: #27443f;
-  --ip-claim-bg-end: #1d3733;
-  --ip-claim-border: #41766a;
-  --ip-claim-text: #b7ddd2;
-  --ip-claim-hover-shadow: rgba(45, 109, 94, 0.35);
-  --ip-claim-disabled-filter: saturate(0.75) brightness(0.9);
-  --ip-badge-border: #31a57d;
-  --ip-badge-bg: #e6fff5;
-  --ip-badge-text: #0d865f;
+  border-color: #283936;
+  background: #1a2e2a;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.03);
 
-  position: relative;
-  overflow: visible;
-  padding: 1.4rem;
-  border: 1px solid var(--ip-shell-border);
-  border-radius: 1.1rem;
-  background:
-    radial-gradient(120% 180% at 0% 0%, var(--ip-shell-glow-top) 0%, transparent 58%),
-    radial-gradient(120% 180% at 100% 100%, var(--ip-shell-glow-bottom) 0%, transparent 52%),
-    var(--ip-shell-bg);
-  box-shadow: 0 10px 34px var(--ip-shell-shadow);
-  font-family: Manrope, "Avenir Next", "Segoe UI", sans-serif;
+  .pool-pattern {
+    position: absolute;
+    top: 0;
+    right: 0;
+    padding: 2rem;
+    opacity: 0.06;
+    pointer-events: none;
 
-  .section-header {
-    display: flex;
-    align-items: flex-start;
-    justify-content: space-between;
-    gap: 1rem;
-    margin-bottom: 1.25rem;
-    position: relative;
+    .material-symbols-outlined {
+      font-size: 10rem;
+      color: #b8c9c5;
+      line-height: 1;
+    }
+  }
 
-    .title-wrap {
-      max-width: 760px;
+  .section-title {
+    margin: 0;
+    color: #f1f5f9;
+    font-size: 1.9rem;
+    font-weight: 900;
+    letter-spacing: -0.02em;
+  }
 
-      .section-title {
+  .section-subtitle {
+    margin: 0.35rem 0 0;
+    color: #9ca3af;
+    font-size: 1rem;
+    font-weight: 500;
+  }
+
+  .pill-label {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4rem;
+    padding: 0.38rem 0.82rem;
+    border-radius: 999px;
+    border: 1px solid rgba(251, 191, 36, 0.22);
+    background: rgba(251, 191, 36, 0.1);
+    color: #fbbf24;
+    font-size: 0.7rem;
+    font-weight: 800;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+  }
+
+  .tooltip-trigger {
+    border: none;
+    background: transparent;
+    color: #6b7280;
+    width: 1.5rem;
+    height: 1.5rem;
+    border-radius: 999px;
+    display: inline-grid;
+    place-items: center;
+    cursor: pointer;
+    transition: color 0.2s ease, background-color 0.2s ease;
+
+    &:hover,
+    &.active {
+      color: #13eccf;
+      background: rgba(19, 236, 207, 0.1);
+    }
+  }
+
+  .profit-tooltip {
+    position: absolute;
+    top: calc(100% + 0.5rem);
+    left: 0;
+    z-index: 20;
+    width: min(18rem, 90vw);
+    border-radius: 0.7rem;
+    border: 1px solid #35514b;
+    background: #112a27;
+    box-shadow: 0 14px 34px rgba(0, 0, 0, 0.38);
+
+    .tooltip-content {
+      padding: 0.9rem;
+
+      h4 {
         margin: 0;
-        color: var(--ip-title);
-        font-size: clamp(1.35rem, 1.1rem + 0.6vw, 1.9rem);
-        font-weight: 800;
-        letter-spacing: -0.02em;
-      }
-
-      .section-subtitle {
-        margin: 0.45rem 0 0;
-        color: var(--ip-body);
-        font-size: 0.94rem;
-        line-height: 1.5;
-      }
-    }
-
-    .header-actions {
-      display: flex;
-      align-items: center;
-      gap: 0.5rem;
-
-      .pill-label {
-        padding: 0.28rem 0.72rem;
-        border-radius: 999px;
-        border: 1px solid var(--ip-pill-border);
-        background: var(--ip-pill-bg);
-        color: var(--ip-pill-text);
-        font-size: 0.74rem;
+        color: #d3f7ee;
+        font-size: 0.86rem;
         font-weight: 700;
-        letter-spacing: 0.03em;
-        text-transform: uppercase;
       }
-    }
 
-    .tooltip-trigger {
-      width: 2rem;
-      height: 2rem;
-      border-radius: 999px;
-      border: 1px solid var(--ip-trigger-border);
-      background: var(--ip-trigger-bg);
-      color: var(--ip-trigger-color);
-      display: grid;
-      place-items: center;
-      cursor: pointer;
-      transition: transform 0.2s ease, background 0.2s ease, border-color 0.2s ease;
-
-      &:hover,
-      &.active {
-        transform: translateY(-1px);
-        background: var(--ip-trigger-bg-hover);
-        border-color: var(--ip-trigger-border-hover);
+      p {
+        margin: 0.42rem 0 0.58rem;
+        color: #a8c6bf;
+        font-size: 0.78rem;
+        line-height: 1.45;
       }
-    }
 
-    .profit-tooltip {
-      position: absolute;
-      top: calc(100% + 0.7rem);
-      right: 0;
-      z-index: 40;
-      width: min(360px, 92vw);
-      border-radius: 0.85rem;
-      border: 1px solid var(--ip-tooltip-border);
-      background: var(--ip-tooltip-bg);
-      box-shadow: 0 12px 24px var(--ip-tooltip-shadow);
-
-      .tooltip-content {
-        padding: 0.95rem;
-
-        h4 {
-          margin: 0;
-          color: var(--ip-tooltip-title);
-          font-size: 0.9rem;
-          font-weight: 700;
-        }
-
-        p {
-          margin: 0.52rem 0 0.6rem;
-          color: var(--ip-tooltip-text);
-          font-size: 0.8rem;
-          line-height: 1.48;
-        }
-
-        ul {
-          margin: 0;
-          padding: 0;
-          list-style: none;
-
-          li {
-            color: var(--ip-tooltip-text);
-            font-size: 0.78rem;
-            line-height: 1.45;
-            padding-left: 1rem;
-            position: relative;
-
-            &::before {
-              content: "";
-              position: absolute;
-              left: 0;
-              top: 0.45rem;
-              width: 0.36rem;
-              height: 0.36rem;
-              border-radius: 999px;
-              background: var(--ip-tooltip-dot);
-            }
-          }
-
-          li + li {
-            margin-top: 0.3rem;
-          }
-        }
+      ul {
+        margin: 0;
+        padding-left: 1rem;
+        color: #b9d7d0;
+        font-size: 0.75rem;
+        line-height: 1.45;
       }
     }
   }
 
   .pool-stats-grid {
-    display: grid;
-    grid-template-columns: repeat(4, minmax(0, 1fr));
-    gap: 0.85rem;
-    margin-bottom: 1rem;
-
-    .stat-card {
+    .stat-block {
       display: flex;
-      align-items: center;
-      gap: 0.8rem;
-      padding: 1rem 0.9rem;
-      border-radius: 0.9rem;
-      border: 1px solid var(--ip-card-border);
-      background:
-        linear-gradient(155deg, var(--ip-card-grad-start) 0%, var(--ip-card-grad-end) 100%),
-        var(--ip-card-bg);
-      backdrop-filter: blur(8px);
-      min-height: 104px;
-      transition: transform 0.22s ease, box-shadow 0.22s ease, border-color 0.22s ease;
+      flex-direction: column;
+      gap: 0.25rem;
 
-      &:hover {
-        transform: translateY(-2px);
-        box-shadow: 0 9px 22px var(--ip-card-hover-shadow);
+      .stat-label {
+        margin: 0;
+        color: #6b7280;
+        font-size: 0.68rem;
+        font-weight: 800;
+        text-transform: uppercase;
+        letter-spacing: 0.14em;
       }
 
-      .stat-icon {
-        width: 2.85rem;
-        height: 2.85rem;
-        border-radius: 0.8rem;
-        display: grid;
-        place-items: center;
-        flex-shrink: 0;
-        border: 1px solid transparent;
-
-        svg {
-          width: 1.22rem;
-          height: 1.22rem;
-        }
-
-        &.staked-icon {
-          background: var(--ip-staked-bg);
-          color: var(--ip-success);
-          border-color: var(--ip-staked-border);
-        }
-
-        &.pool-icon {
-          background: var(--ip-pool-bg);
-          color: var(--ip-info);
-          border-color: var(--ip-pool-border);
-        }
-
-        &.share-icon {
-          background: var(--ip-share-bg);
-          color: var(--ip-warn);
-          border-color: var(--ip-share-border);
-        }
-
-        &.profit-icon {
-          background: var(--ip-profit-bg);
-          color: var(--ip-success);
-          border-color: var(--ip-profit-border);
-        }
+      .stat-value {
+        margin: 0;
+        color: #f1f5f9;
+        font-size: 1.28rem;
+        font-weight: 700;
       }
 
-      .stat-content {
-        min-width: 0;
-
-        .stat-label {
-          margin: 0;
-          color: var(--ip-label);
-          font-size: 0.72rem;
-          font-weight: 700;
-          text-transform: uppercase;
-          letter-spacing: 0.08em;
-        }
-
-        .stat-value {
-          margin: 0.18rem 0 0;
-          color: var(--ip-stat-value);
-          font-size: clamp(1.34rem, 1.12rem + 0.2vw, 1.52rem);
-          line-height: 1.13;
-          font-weight: 800;
-          letter-spacing: -0.015em;
-        }
-
-        .profit-value {
-          color: var(--ip-success);
-        }
-
-        .stat-unit {
-          margin: 0.26rem 0 0;
-          color: var(--ip-muted);
-          font-size: 0.78rem;
-          font-weight: 600;
-          text-transform: uppercase;
-          letter-spacing: 0.05em;
-        }
+      .stat-value-profit {
+        color: #13eccf;
+        font-weight: 900;
       }
+    }
 
-      &.stat-card--investment:hover {
-        border-color: var(--ip-invest-hover);
-      }
-
-      &.stat-card--pool:hover {
-        border-color: var(--ip-pool-hover);
-      }
-
-      &.stat-card--share:hover {
-        border-color: var(--ip-share-hover);
-      }
-
-      &.stat-card--profit:hover {
-        border-color: var(--ip-profit-hover);
-      }
+    .stat-block-with-divider {
+      border-left: 1px solid #283936;
+      padding-left: 1.5rem;
     }
   }
 
   .action-buttons {
-    display: grid;
-    grid-template-columns: repeat(3, minmax(0, 1fr));
-    gap: 0.72rem;
-
     .btn {
-      position: relative;
+      flex: 1;
+      min-width: 140px;
+      min-height: 3rem;
+      border: 1px solid transparent;
+      border-radius: 0.75rem;
       display: inline-flex;
       align-items: center;
       justify-content: center;
-      gap: 0.5rem;
-      min-height: 3rem;
-      width: 100%;
-      border: 1px solid transparent;
-      border-radius: 0.75rem;
-      padding: 0.76rem 0.95rem;
+      gap: 0.45rem;
+      padding: 0.75rem 1rem;
       font-size: 0.95rem;
-      font-weight: 700;
-      letter-spacing: 0.01em;
-      color: var(--ip-btn-text);
-      background: var(--ip-action);
+      font-weight: 900;
       cursor: pointer;
-      transition: transform 0.2s ease, box-shadow 0.2s ease, filter 0.2s ease;
+      transition: transform 0.2s ease, box-shadow 0.2s ease, opacity 0.2s ease, background-color 0.2s ease;
 
-      svg {
-        width: 1rem;
-        height: 1rem;
-        flex-shrink: 0;
+      .material-symbols-outlined {
+        font-size: 1.12rem;
       }
 
       &:hover:not(:disabled) {
         transform: translateY(-1px);
       }
 
-      &:active:not(:disabled) {
-        transform: translateY(0);
-      }
-
       &:disabled {
         opacity: 0.58;
         cursor: not-allowed;
-        transform: none;
       }
     }
 
     .btn-stake {
-      background: linear-gradient(135deg, #0bb37c 0%, #078f64 100%);
-      border-color: #0b9569;
-      color: #edfff8;
-      box-shadow: 0 7px 16px rgba(8, 159, 110, 0.24);
+      background: #13eccf;
+      color: #10221f;
 
       &:hover:not(:disabled) {
-        box-shadow: 0 11px 20px rgba(8, 159, 110, 0.32);
-      }
-    }
-
-    .btn-unstake {
-      background: linear-gradient(135deg, #f5d088 0%, #dfb363 100%);
-      border-color: #d2a04f;
-      color: #7a4f0a;
-      box-shadow: 0 6px 15px rgba(201, 144, 44, 0.18);
-
-      &:hover:not(:disabled) {
-        box-shadow: 0 10px 18px rgba(201, 144, 44, 0.26);
+        box-shadow: 0 10px 22px rgba(19, 236, 207, 0.22);
       }
     }
 
     .btn-claim {
-      background: linear-gradient(135deg, var(--ip-claim-bg-start) 0%, var(--ip-claim-bg-end) 100%);
-      border-color: var(--ip-claim-border);
-      color: var(--ip-claim-text);
+      background: #fbbf24;
+      color: #10221f;
 
-      &:hover:not(:disabled):not(.btn-disabled) {
-        box-shadow: 0 9px 17px var(--ip-claim-hover-shadow);
-      }
-
-      .profit-badge {
-        position: absolute;
-        top: -0.42rem;
-        right: -0.3rem;
-        padding: 0.1rem 0.4rem;
-        border-radius: 0.4rem;
-        border: 1px solid var(--ip-badge-border);
-        background: var(--ip-badge-bg);
-        color: var(--ip-badge-text);
-        font-size: 0.67rem;
-        font-weight: 800;
+      &:hover:not(:disabled) {
+        box-shadow: 0 10px 22px rgba(251, 191, 36, 0.2);
       }
 
       &.btn-disabled {
-        filter: var(--ip-claim-disabled-filter);
+        filter: saturate(0.78) brightness(0.92);
+      }
+    }
+
+    .btn-unstake {
+      border-color: #283936;
+      background: transparent;
+      color: #cbd5e1;
+
+      &:hover:not(:disabled) {
+        background: #223632;
       }
     }
   }
 }
 
 :host-context(.theme-light) .investment-pool-section {
-  --ip-shell-bg: #f8fcfb;
-  --ip-shell-border: #c4e7dc;
-  --ip-title: #0b9569;
-  --ip-body: #335054;
-  --ip-muted: #6a7f83;
-  --ip-label: #7a9094;
-  --ip-card-bg: #ffffffcc;
-  --ip-card-border: #d2ebe3;
-  --ip-success: #08a66f;
-  --ip-info: #2f80d1;
-  --ip-warn: #d7901f;
-  --ip-action: #ddf2ec;
-  --ip-btn-text: #0f4f41;
-  --ip-card-grad-start: #ffffffde;
-  --ip-card-grad-end: #f6fdfa;
-  --ip-shell-glow-top: #e8f7f1;
-  --ip-shell-glow-bottom: #eaf5f9;
-  --ip-shell-shadow: rgba(9, 82, 67, 0.08);
-  --ip-pill-border: #8bd5be;
-  --ip-pill-bg: #ebfbf5;
-  --ip-pill-text: #0d7151;
-  --ip-trigger-border: #a6d8c8;
-  --ip-trigger-bg: #effaf6;
-  --ip-trigger-color: #0b9669;
-  --ip-trigger-bg-hover: #e4f7f0;
-  --ip-trigger-border-hover: #69c4a6;
-  --ip-tooltip-bg: #0f2f2b;
-  --ip-tooltip-border: #205f4e;
-  --ip-tooltip-title: #9af3d0;
-  --ip-tooltip-text: #d8efe7;
-  --ip-tooltip-dot: #62d3ad;
-  --ip-tooltip-shadow: rgba(4, 24, 20, 0.25);
-  --ip-stat-value: #133f45;
-  --ip-card-hover-shadow: rgba(19, 88, 72, 0.14);
-  --ip-invest-hover: #94dbc2;
-  --ip-pool-hover: #abd0ef;
-  --ip-share-hover: #e9c98f;
-  --ip-profit-hover: #8dd9bd;
-  --ip-staked-bg: #e6f8f1;
-  --ip-staked-border: #b9e8d7;
-  --ip-pool-bg: #eaf3fb;
-  --ip-pool-border: #c9def3;
-  --ip-share-bg: #fef5e8;
-  --ip-share-border: #f0d7ad;
-  --ip-profit-bg: #e8f8f2;
-  --ip-profit-border: #bbead9;
-  --ip-claim-bg-start: #c8e2dd;
-  --ip-claim-bg-end: #b3d7cd;
-  --ip-claim-border: #95c8ba;
-  --ip-claim-text: #2f5f54;
-  --ip-claim-hover-shadow: rgba(80, 132, 118, 0.22);
-  --ip-claim-disabled-filter: saturate(0.7);
-  --ip-badge-border: #31a57d;
-  --ip-badge-bg: #e6fff5;
-  --ip-badge-text: #0d865f;
-}
+  border-color: #d5e5df;
+  background: #fcfffd;
+  box-shadow: 0 10px 24px rgba(16, 63, 52, 0.07);
 
-@media (max-width: 1040px) {
-  .investment-pool-section {
-    padding: 1.1rem;
+  .pool-pattern .material-symbols-outlined {
+    color: #58726c;
+    opacity: 0.5;
+  }
 
-    .pool-stats-grid {
-      grid-template-columns: repeat(2, minmax(0, 1fr));
+  .section-title {
+    color: #12352f;
+  }
+
+  .section-subtitle {
+    color: #4f7169;
+  }
+
+  .pill-label {
+    border-color: #f2d18d;
+    background: #fff7e7;
+    color: #9d6a0f;
+  }
+
+  .tooltip-trigger {
+    color: #6e8b84;
+
+    &:hover,
+    &.active {
+      color: #0f8875;
+      background: rgba(15, 136, 117, 0.1);
+    }
+  }
+
+  .profit-tooltip {
+    border-color: #cbe2db;
+    background: #ffffff;
+    box-shadow: 0 14px 26px rgba(12, 44, 38, 0.14);
+
+    .tooltip-content {
+      h4 {
+        color: #1d4a42;
+      }
+
+      p,
+      ul {
+        color: #486a63;
+      }
+    }
+  }
+
+  .pool-stats-grid {
+    .stat-block {
+      .stat-label {
+        color: #5e7f77;
+      }
+
+      .stat-value {
+        color: #133730;
+      }
+
+      .stat-value-profit {
+        color: #0f8875;
+      }
     }
 
-    .action-buttons {
-      grid-template-columns: 1fr;
+    .stat-block-with-divider {
+      border-left-color: #d6e7e1;
+    }
+  }
+
+  .action-buttons {
+    .btn-stake {
+      background: #13eccf;
+      color: #10221f;
+    }
+
+    .btn-claim {
+      background: #fbbf24;
+      color: #10221f;
+    }
+
+    .btn-unstake {
+      border-color: #d1e2dc;
+      color: #355b53;
+
+      &:hover:not(:disabled) {
+        background: #eaf5f1;
+      }
+    }
+  }
+}
+
+@media (max-width: 768px) {
+  .investment-pool-section {
+    padding: 1.25rem;
+
+    .section-title {
+      font-size: 1.45rem;
+    }
+
+    .pool-stats-grid .stat-block {
+      .stat-value {
+        font-size: 1.1rem;
+      }
     }
   }
 }
 
 @media (max-width: 640px) {
   .investment-pool-section {
-    border-radius: 0.95rem;
-    padding: 0.95rem;
+    .pool-pattern {
+      padding: 1.1rem;
 
-    .section-header {
-      flex-direction: column;
-      align-items: flex-start;
-
-      .title-wrap {
-        .section-title {
-          font-size: 1.28rem;
-        }
-
-        .section-subtitle {
-          font-size: 0.86rem;
-        }
-      }
-
-      .profit-tooltip {
-        left: 0;
-        right: auto;
+      .material-symbols-outlined {
+        font-size: 7.5rem;
       }
     }
 
     .pool-stats-grid {
       grid-template-columns: 1fr;
-      gap: 0.72rem;
+      gap: 1rem;
 
-      .stat-card {
-        min-height: 94px;
+      .stat-block-with-divider {
+        border-left: none;
+        border-top: 1px solid #283936;
+        padding-left: 0;
+        padding-top: 0.9rem;
       }
     }
+  }
 
-    .action-buttons {
-      .btn {
-        min-height: 2.85rem;
-        font-size: 0.88rem;
-      }
-    }
+  :host-context(.theme-light) .investment-pool-section .pool-stats-grid .stat-block-with-divider {
+    border-top-color: #d6e7e1;
   }
 }

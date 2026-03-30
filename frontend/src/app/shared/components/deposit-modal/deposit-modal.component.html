@@ -23,18 +23,18 @@
       <div class="balance-section">
         <div class="balance-row">
           <span class="balance-label">Wallet Balance</span>
-          <span class="balance-value">{{ walletBalance() }} UDIN</span>
+          <span class="balance-value">{{ formatTokenAmount(walletBalance()) }} UDIN</span>
         </div>
         <div class="balance-row">
           <span class="balance-label">Bank Balance</span>
-          <span class="balance-value">{{ bankBalance() }} UDIN</span>
+          <span class="balance-value">{{ formatTokenAmount(bankBalance()) }} UDIN</span>
         </div>
       </div>
 
       <!-- Input Section -->
       <div class="input-section">
         <label class="input-label">Amount to Deposit</label>
-        <div class="input-wrapper">
+        <div class="input-wrapper" [class.has-error]="!!errorMessage()">
           <input
             type="number"
             class="amount-input"
@@ -42,26 +42,35 @@
             [value]="amount()"
             (input)="onAmountChange($event)"
             [disabled]="isLoading()"
+            inputmode="decimal"
+            min="0"
+            step="any"
+            aria-label="Deposit amount"
           />
           <button
             class="max-btn"
             (click)="setMaxAmount()"
-            [disabled]="isLoading()"
+            [disabled]="isLoading() || !hasAvailableBalance()"
           >
             MAX
           </button>
           <span class="input-suffix">UDIN</span>
         </div>
         <p class="input-hint">
-          Available: {{ walletBalance() }} UDIN
+          Available: {{ formatTokenAmount(walletBalance()) }} UDIN
         </p>
+      </div>
+
+      <div class="error-message" *ngIf="errorMessage()">
+        <span class="material-symbols-outlined">error</span>
+        <span>{{ errorMessage() }}</span>
       </div>
 
       <!-- Action Button -->
       @if (!isApproved()) {
         <app-loading-button
           [isLoading]="isLoading()"
-          [disabled]="!canApprove()"
+          [disabled]="false"
           variant="primary"
           loadingText="Approving..."
           (action)="handleAction()"
@@ -77,7 +86,7 @@
           icon="add_circle"
           (action)="handleAction()"
         >
-          Deposit {{ amount() || '0.00' }} UDIN
+          {{ depositButtonLabel() }}
         </app-loading-button>
       }
 

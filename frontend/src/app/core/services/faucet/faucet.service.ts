@@ -107,8 +107,11 @@ export class FaucetService {
         `Faucet Claim Successful! 100 UDIN has been added to your wallet. TX: ${receipt.hash.slice(0, 10)}...${receipt.hash.slice(-8)}`
       );
 
-      // Refresh info after successful claim
+      // Refresh faucet info after successful claim
       await this.refreshFaucetInfo();
+
+      // Refresh wallet balances to show updated token balance
+      await this.walletService.refreshBalances();
 
       return { txHash: receipt.hash };
     } catch (error: any) {

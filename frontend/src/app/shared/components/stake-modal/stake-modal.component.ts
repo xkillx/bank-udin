@@ -36,8 +36,8 @@ export class StakeModalComponent {
 
   // Computed
   readonly canStake = computed(() => {
-    const amountValue = parseFloat(this.amount() || '0');
-    const walletBal = parseFloat(this.walletBalance());
+    const amountValue = this.parseTokenAmount(this.amount());
+    const walletBal = this.parseTokenAmount(this.walletBalance());
     const validation = this.investmentPoolService.validateStakeAmount(this.amount() || '');
     return (
       validation.valid &&
@@ -49,8 +49,7 @@ export class StakeModalComponent {
   });
 
   readonly canApprove = computed(() => {
-    const validation = this.investmentPoolService.validateStakeAmount(this.amount() || '');
-    return validation.valid && !this.isApproved() && !this.isLoading();
+    return !this.isApproved() && !this.isLoading();
   });
 
   readonly validationError = computed(() => {
@@ -62,6 +61,20 @@ export class StakeModalComponent {
     if (this.isApproving()) return 'Approving...';
     if (this.isStaking()) return 'Staking...';
     return '';
+  });
+
+  readonly hasAvailableBalance = computed(() => {
+    return this.parseTokenAmount(this.walletBalance()) > 0;
+  });
+
+  readonly stakeButtonLabel = computed(() => {
+    if (!this.amount().trim()) {
+      return 'Enter amount to stake';
+    }
+    if (this.validationError()) {
+      return 'Fix amount to continue';
+    }
+    return `Stake ${this.amount()} UDIN`;
   });
 
   constructor() {
@@ -107,12 +120,12 @@ export class StakeModalComponent {
 
   onAmountChange(event: Event): void {
     const value = (event.target as HTMLInputElement).value;
-    this.amount.set(value);
+    this.amount.set(this.sanitizeAmountInput(value));
   }
 
   setMaxAmount(): void {
-    const max = this.walletBalance();
-    this.amount.set(max);
+    const max = this.parseTokenAmount(this.walletBalance());
+    this.amount.set(max > 0 ? this.formatInputAmount(max) : '0');
   }
 
   async handleAction(): Promise<void> {
@@ -156,10 +169,38 @@ export class StakeModalComponent {
   }
 
   formatNumber(value: string): string {
-    const num = parseFloat(value) || 0;
+    const num = this.parseTokenAmount(value);
     return num.toLocaleString('en-US', {
-      minimumFractionDigits: 2,
-      maximumFractionDigits: 2,
+      minimumFractionDigits: 0,
+      maximumFractionDigits: 4,
     });
+  }
+
+  private sanitizeAmountInput(value: string): string {
+    const cleaned = value.replace(/[^\d.]/g, '');
+    const [whole, ...decimalParts] = cleaned.split('.');
+    const decimals = decimalParts.join('').slice(0, 6);
+
+    if (cleaned.startsWith('.')) {
+      return decimals ? `0.${decimals}` : '0.';
+    }
+
+    return decimals ? `${whole}.${decimals}` : whole;
+  }
+
+  private parseTokenAmount(value: string): number {
+    const sanitized = value.replace(/,/g, '').trim();
+    const parsed = Number.parseFloat(sanitized);
+    return Number.isFinite(parsed) ? parsed : 0;
+  }
+
+  private formatInputAmount(value: number): string {
+    if (!Number.isFinite(value)) {
+      return '';
+    }
+    if (Number.isInteger(value)) {
+      return value.toString();
+    }
+    return value.toFixed(6).replace(/\.?0+$/, '');
   }
 }

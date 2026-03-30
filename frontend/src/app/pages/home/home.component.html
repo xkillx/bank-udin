@@ -67,13 +67,23 @@
 
   <section class="mt-7 grid grid-cols-1 gap-6 lg:grid-cols-12">
     <div class="flex flex-col gap-6 lg:col-span-4">
-      <article class="dashboard-card rounded-3xl border border-[#25463f] bg-[#12302b] p-6">
-        <div class="mb-5 flex items-start justify-between">
+      <article class="dashboard-card rounded-3xl border border-[#283936] bg-[#1a2e2a] p-6">
+        <div class="mb-5 flex items-center justify-between">
           <h3 class="text-xs font-bold uppercase tracking-[0.18em] text-slate-500">My UDIN Account</h3>
-          <span class="material-symbols-outlined text-primary">account_balance</span>
+          <div class="flex items-center gap-2">
+            <span class="material-symbols-outlined text-primary">account_balance</span>
+            <button
+              (click)="refreshBalance()"
+              [disabled]="isLoadingBalance()"
+              class="rounded-lg p-1 text-slate-400 transition-colors hover:text-primary disabled:opacity-50 disabled:hover:text-slate-400"
+              title="Refresh balance"
+            >
+              <span class="material-symbols-outlined text-xl" [class.animate-spin]="isLoadingBalance()">refresh</span>
+            </button>
+          </div>
         </div>
-        <p class="text-4xl font-black tracking-tight text-slate-100">50.00 UDIN</p>
-        <p class="mt-1 text-lg font-semibold text-primary">~$50.00 USD</p>
+        <p class="text-4xl font-black tracking-tight text-slate-100">{{ tokenBalance() }} UDIN</p>
+        <p class="mt-1 text-lg font-semibold text-primary">~${{ usdValue() }} USD</p>
 
         <div class="mt-6 grid grid-cols-2 gap-3">
           <button
@@ -83,7 +93,7 @@
             Deposit
           </button>
           <button
-            class="withdraw-btn rounded-xl border border-[#304943] bg-[#243c38] py-3 text-sm font-bold text-slate-100 transition-colors hover:bg-[#2d4944]"
+            class="withdraw-btn rounded-xl border border-[#3a4b48] bg-[#263b37] py-3 text-sm font-bold text-slate-100 transition-colors hover:bg-[#314743]"
             (click)="openWithdrawModal()"
           >
             Withdraw
@@ -91,7 +101,7 @@
         </div>
       </article>
 
-      <article class="dashboard-card rounded-3xl border border-[#25463f] bg-[#12302b] p-6">
+      <article class="dashboard-card rounded-3xl border border-[#283936] bg-[#1a2e2a] p-6">
         <h3 class="mb-5 flex items-center gap-2 text-lg font-black text-slate-100">
           <span class="material-symbols-outlined text-[#f3b332]">send</span>
           Transfer UDIN
@@ -101,7 +111,7 @@
           <div>
             <label class="mb-2 ml-1 block text-[11px] font-bold uppercase tracking-[0.14em] text-slate-500">Recipient Address</label>
             <input
-                class="dashboard-input w-full rounded-xl border border-[#274740] bg-[#0d2421] px-4 py-3 text-slate-100 placeholder-slate-500 focus:border-primary focus:outline-none"
+              class="dashboard-input w-full rounded-xl border border-[#2f4440] bg-[#10221f] px-4 py-3 text-slate-100 placeholder-slate-500 focus:border-primary focus:outline-none"
               placeholder="0x..."
               type="text"
             />
@@ -111,7 +121,7 @@
             <label class="mb-2 ml-1 block text-[11px] font-bold uppercase tracking-[0.14em] text-slate-500">Amount</label>
             <div class="relative">
               <input
-                class="dashboard-input w-full rounded-xl border border-[#274740] bg-[#0d2421] px-4 py-3 pr-16 text-slate-100 placeholder-slate-500 focus:border-primary focus:outline-none"
+                class="dashboard-input w-full rounded-xl border border-[#2f4440] bg-[#10221f] px-4 py-3 pr-16 text-slate-100 placeholder-slate-500 focus:border-primary focus:outline-none"
                 placeholder="0.00"
                 type="number"
               />
@@ -132,8 +142,8 @@
         (openUnstakeModalEvent)="openUnstakeModal()"
       ></app-investment-pool-section>
 
-      <article class="dashboard-card activity-card overflow-hidden rounded-3xl border border-[#25463f] bg-[#12302b]">
-        <div class="activity-header flex items-center justify-between border-b border-[#25463f] bg-[#102925] px-6 py-5">
+      <article class="dashboard-card activity-card overflow-hidden rounded-3xl border border-[#283936] bg-[#1a2e2a]">
+        <div class="activity-header flex items-center justify-between border-b border-[#283936] bg-[#10221f] px-6 py-5">
           <h3 class="text-lg font-black text-slate-100">Recent Activity</h3>
           <button class="text-sm font-bold text-primary transition-colors hover:text-primary-light">View All Explorer</button>
         </div>
@@ -141,7 +151,7 @@
         <div class="overflow-x-auto">
           <table class="w-full min-w-[700px] text-left">
             <thead>
-              <tr class="activity-head border-b border-[#25463f] bg-[#0f2623] text-[11px] font-black uppercase tracking-[0.16em] text-slate-500">
+              <tr class="activity-head border-b border-[#283936] bg-[#132825] text-[11px] font-black uppercase tracking-[0.16em] text-slate-500">
                 <th class="px-6 py-4">Type</th>
                 <th class="px-6 py-4">Amount</th>
                 <th class="px-6 py-4">Date</th>
@@ -181,7 +191,7 @@
                 </tr>
               } @else {
                 @for (item of transactions(); track item.id) {
-                  <tr class="activity-row border-b border-[#1f3c37] transition-colors hover:bg-[#17332f]">
+                  <tr class="activity-row border-b border-[#243633] transition-colors hover:bg-[#213734]">
                     <td class="px-6 py-4">
                       <div class="flex items-center gap-3">
                         <div

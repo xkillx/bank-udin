@@ -17,7 +17,7 @@
       <div class="balance-section">
         <div class="balance-row">
           <span class="balance-label">Bank Balance</span>
-          <span class="balance-value">{{ bankBalance() }} UDIN</span>
+          <span class="balance-value">{{ formatTokenAmount(bankBalance()) }} UDIN</span>
         </div>
         <div class="balance-row">
           <span class="balance-label">Daily Limit Remaining</span>
@@ -25,7 +25,7 @@
             class="balance-value"
             [class.limit-warning]="isNearLimit()"
           >
-            {{ remainingLimit() }} UDIN
+            {{ formatTokenAmount(remainingLimit()) }} UDIN
           </span>
         </div>
       </div>
@@ -47,7 +47,7 @@
       <!-- Input Section -->
       <div class="input-section">
         <label class="input-label">Amount to Withdraw</label>
-        <div class="input-wrapper">
+        <div class="input-wrapper" [class.has-error]="!!errorMessage()">
           <input
             type="number"
             class="amount-input"
@@ -55,18 +55,22 @@
             [value]="amount()"
             (input)="onAmountChange($event)"
             [disabled]="isLoading()"
+            inputmode="decimal"
+            min="0"
+            step="any"
+            aria-label="Withdraw amount"
           />
           <button
             class="max-btn"
             (click)="setMaxAmount()"
-            [disabled]="isLoading()"
+            [disabled]="isLoading() || maxWithdrawable() <= 0"
           >
             MAX
           </button>
           <span class="input-suffix">UDIN</span>
         </div>
         <p class="input-hint">
-          Available: {{ bankBalance() }} UDIN | Limit: {{ remainingLimit() }} UDIN
+          Available: {{ formatTokenAmount(bankBalance()) }} UDIN | Limit: {{ formatTokenAmount(remainingLimit()) }} UDIN
         </p>
       </div>
 
@@ -85,7 +89,7 @@
         icon="remove_circle"
         (action)="handleWithdraw()"
       >
-        Withdraw {{ amount() || '0.00' }} UDIN
+        {{ actionButtonLabel() }}
       </app-loading-button>
 
       <!-- Transaction Link -->

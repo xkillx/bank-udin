@@ -1,4 +1,4 @@
-import { Component, ViewChild, inject } from '@angular/core';
+import { Component, ViewChild, inject, computed } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { RouterLink } from '@angular/router';
 import { FaucetComponent } from '@shared/components/faucet/faucet.component';
@@ -8,6 +8,7 @@ import { InvestmentPoolSectionComponent } from '@shared/components/investment-po
 import { StakeModalComponent } from '@shared/components/stake-modal/stake-modal.component';
 import { UnstakeModalComponent } from '@shared/components/unstake-modal/unstake-modal.component';
 import { TransactionHistoryService, TransactionItem } from '@core/services/transaction-history/transaction-history.service';
+import { WalletService } from '@core/services/wallet/wallet.service';
 
 @Component({
   selector: 'app-home',
@@ -31,11 +32,24 @@ export class HomeComponent {
   @ViewChild(StakeModalComponent) stakeModal?: StakeModalComponent;
   @ViewChild(UnstakeModalComponent) unstakeModal?: UnstakeModalComponent;
 
+  private walletService = inject(WalletService);
   readonly transactionHistory = inject(TransactionHistoryService);
 
   // Use signals from service
   readonly transactions = this.transactionHistory.transactions;
   readonly isLoading = this.transactionHistory.isLoading;
+
+  // Token balance display
+  readonly tokenBalance = computed(() => this.walletService.tokenBalance());
+  readonly usdValue = computed(() => {
+    const balance = parseFloat(this.tokenBalance()) || 0;
+    return (balance * 1).toFixed(2); // 1 UDIN = $1 USD
+  });
+  readonly isLoadingBalance = computed(() => this.walletService.isLoadingBalances());
+
+  async refreshBalance(): Promise<void> {
+    await this.walletService.refreshBalances();
+  }
 
   openDepositModal(): void {
     // Use setTimeout to ensure change detection has completed

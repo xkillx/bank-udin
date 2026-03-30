@@ -60,12 +60,17 @@ export class WithdrawModalComponent {
   });
 
   readonly errorMessage = computed(() => {
-    const amountValue = parseFloat(this.amount() || '0');
-    const bankBal = parseFloat(this.bankBalance());
-    const remaining = parseFloat(this.remainingLimit());
+    const rawAmount = this.amount().trim();
+    if (!rawAmount) {
+      return null;
+    }
+
+    const amountValue = this.parseTokenAmount(rawAmount);
+    const bankBal = this.parseTokenAmount(this.bankBalance());
+    const remaining = this.parseTokenAmount(this.remainingLimit());
 
     if (amountValue <= 0) {
-      return null;
+      return 'Enter a valid amount greater than 0';
     }
     if (amountValue > bankBal) {
       return 'Amount exceeds bank balance';
@@ -77,12 +82,28 @@ export class WithdrawModalComponent {
   });
 
   readonly canWithdraw = computed(() => {
-    const amountValue = parseFloat(this.amount() || '0');
+    const amountValue = this.parseTokenAmount(this.amount());
     return (
       amountValue > 0 &&
       !this.errorMessage() &&
       !this.isLoading()
     );
+  });
+
+  readonly maxWithdrawable = computed(() => {
+    const bankBal = this.parseTokenAmount(this.bankBalance());
+    const remaining = this.parseTokenAmount(this.remainingLimit());
+    return Math.min(bankBal, remaining);
+  });
+
+  readonly actionButtonLabel = computed(() => {
+    if (!this.amount().trim()) {
+      return 'Enter amount to withdraw';
+    }
+    if (this.errorMessage()) {
+      return 'Fix amount to continue';
+    }
+    return `Withdraw ${this.amount()} UDIN`;
   });
 
   open(): void {
@@ -105,15 +126,13 @@ export class WithdrawModalComponent {
 
   onAmountChange(event: Event): void {
     const value = (event.target as HTMLInputElement).value;
-    this.amount.set(value);
+    this.amount.set(this.sanitizeAmountInput(value));
   }
 
   setMaxAmount(): void {
     // Set to minimum of bank balance and remaining limit
-    const bankBal = parseFloat(this.bankBalance());
-    const remaining = parseFloat(this.remainingLimit());
-    const max = Math.min(bankBal, remaining);
-    this.amount.set(max.toFixed(2));
+    const max = this.maxWithdrawable();
+    this.amount.set(max > 0 ? this.formatInputAmount(max) : '0');
   }
 
   async handleWithdraw(): Promise<void> {
@@ -136,5 +155,41 @@ export class WithdrawModalComponent {
 
   getPolygonscanUrl(txHash: string): string {
     return `https://amoy.polygonscan.com/tx/${txHash}`;
+  }
+
+  formatTokenAmount(value: string): string {
+    const numericValue = this.parseTokenAmount(value);
+    return numericValue.toLocaleString('en-US', {
+      minimumFractionDigits: 0,
+      maximumFractionDigits: 4,
+    });
+  }
+
+  private sanitizeAmountInput(value: string): string {
+    const cleaned = value.replace(/[^\d.]/g, '');
+    const [whole, ...decimalParts] = cleaned.split('.');
+    const decimals = decimalParts.join('').slice(0, 6);
+
+    if (cleaned.startsWith('.')) {
+      return decimals ? `0.${decimals}` : '0.';
+    }
+
+    return decimals ? `${whole}.${decimals}` : whole;
+  }
+
+  private parseTokenAmount(value: string): number {
+    const sanitized = value.replace(/,/g, '').trim();
+    const parsed = Number.parseFloat(sanitized);
+    return Number.isFinite(parsed) ? parsed : 0;
+  }
+
+  private formatInputAmount(value: number): string {
+    if (!Number.isFinite(value)) {
+      return '';
+    }
+    if (Number.isInteger(value)) {
+      return value.toString();
+    }
+    return value.toFixed(6).replace(/\.?0+$/, '');
   }
 }
