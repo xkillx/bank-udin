@@ -31,8 +31,8 @@ contract DeployAll is Script {
         bankContract = new BankContract(address(udinToken));
         console.log("BankContract deployed at:", address(bankContract));
 
-        // 3. Deploy InvestmentPool (requires UDINToken address)
-        investmentPool = new InvestmentPool(address(udinToken));
+        // 3. Deploy InvestmentPool (requires UDINToken and BankContract addresses)
+        investmentPool = new InvestmentPool(address(udinToken), address(bankContract));
         console.log("InvestmentPool deployed at:", address(investmentPool));
 
         vm.stopBroadcast();

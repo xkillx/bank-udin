@@ -2,6 +2,7 @@ import { Component, inject, signal, computed, effect } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { InvestmentPoolService } from '@core/services/investment-pool/investment-pool.service';
 import { WalletService } from '@core/services/wallet/wallet.service';
+import { BankService } from '@core/services/bank/bank.service';
 import { TransactionHistoryService } from '@core/services/transaction-history/transaction-history.service';
 import { LoadingButtonComponent } from '../loading-button/loading-button.component';
 
@@ -15,6 +16,7 @@ import { LoadingButtonComponent } from '../loading-button/loading-button.compone
 export class StakeModalComponent {
   private investmentPoolService = inject(InvestmentPoolService);
   private walletService = inject(WalletService);
+  private bankService = inject(BankService);
   private transactionHistory = inject(TransactionHistoryService);
 
   // UI state
@@ -23,9 +25,9 @@ export class StakeModalComponent {
   readonly lastTxHash = signal<string | null>(null);
   readonly isApproved = signal(false);
 
-  // Data from services
-  readonly walletBalance = this.walletService.tokenBalance;
-  readonly userStaked = this.investmentPoolService.userStaked;
+  // Data from services - Use BANK balance for staking
+  readonly bankBalance = computed(() => this.bankService.bankBalance());
+  readonly userStaked = computed(() => this.investmentPoolService.userStaked());
   readonly isLoading = computed(() =>
     this.investmentPoolService.isLoading() || this.investmentPoolService.isApproving()
   );
@@ -37,12 +39,12 @@ export class StakeModalComponent {
   // Computed
   readonly canStake = computed(() => {
     const amountValue = this.parseTokenAmount(this.amount());
-    const walletBal = this.parseTokenAmount(this.walletBalance());
+    const bankBal = this.parseTokenAmount(this.bankBalance());
     const validation = this.investmentPoolService.validateStakeAmount(this.amount() || '');
     return (
       validation.valid &&
       amountValue > 0 &&
-      amountValue <= walletBal &&
+      amountValue <= bankBal &&
       !this.isLoading() &&
       this.isApproved()
     );
@@ -64,7 +66,7 @@ export class StakeModalComponent {
   });
 
   readonly hasAvailableBalance = computed(() => {
-    return this.parseTokenAmount(this.walletBalance()) > 0;
+    return this.parseTokenAmount(this.bankBalance()) > 0;
   });
 
   readonly stakeButtonLabel = computed(() => {
@@ -78,10 +80,11 @@ export class StakeModalComponent {
   });
 
   constructor() {
-    // Refresh pool data when modal opens
+    // Refresh pool and bank data when modal opens
     effect(() => {
       if (this.isOpen()) {
         this.investmentPoolService.refreshPoolData();
+        this.bankService.refreshBankData();
       }
     });
   }
@@ -124,7 +127,7 @@ export class StakeModalComponent {
   }
 
   setMaxAmount(): void {
-    const max = this.parseTokenAmount(this.walletBalance());
+    const max = this.parseTokenAmount(this.bankBalance());
     this.amount.set(max > 0 ? this.formatInputAmount(max) : '0');
   }
 

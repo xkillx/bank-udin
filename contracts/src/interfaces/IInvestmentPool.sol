@@ -48,6 +48,18 @@ interface IInvestmentPool {
     );
 
     /**
+     * @notice Emitted when unstaked funds are deposited directly to bank
+     * @param user Address of the user
+     * @param amount Amount deposited to bank
+     * @param timestamp Block timestamp
+     */
+    event DepositedToBank(
+        address indexed user,
+        uint256 amount,
+        uint256 timestamp
+    );
+
+    /**
      * @notice Emitted when owner distributes profits to pool
      * @param distributor Address distributing profit (owner)
      * @param amount Total profit distributed
@@ -88,10 +100,11 @@ interface IInvestmentPool {
     /**
      * @notice Unstake UDIN tokens from the investment pool
      * @param amount Amount of UDIN to unstake
+     * @param toBank If true, deposit directly to user's bank account
      * @dev Unstaking pending profits are not affected
      * @custom:throws InsufficientStake if amount exceeds staked balance
      */
-    function unstake(uint256 amount) external;
+    function unstake(uint256 amount, bool toBank) external;
 
     /**
      * @notice Distribute profits to all stakers proportionally

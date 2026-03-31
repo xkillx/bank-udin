@@ -2,6 +2,7 @@ import { Component, inject, signal, computed, effect, OnInit, Output, EventEmitt
 import { CommonModule } from '@angular/common';
 import { InvestmentPoolService } from '@core/services/investment-pool/investment-pool.service';
 import { WalletService } from '@core/services/wallet/wallet.service';
+import { BankService } from '@core/services/bank/bank.service';
 
 @Component({
   selector: 'app-investment-pool-section',
@@ -13,6 +14,7 @@ import { WalletService } from '@core/services/wallet/wallet.service';
 export class InvestmentPoolSectionComponent implements OnInit {
   private investmentPoolService = inject(InvestmentPoolService);
   private walletService = inject(WalletService);
+  private bankService = inject(BankService);
 
   // UI state
   readonly showTooltip = signal(false);
@@ -21,12 +23,13 @@ export class InvestmentPoolSectionComponent implements OnInit {
   @Output() openStakeModalEvent = new EventEmitter<void>();
   @Output() openUnstakeModalEvent = new EventEmitter<void>();
 
-  // Data from services
+  // Data from services - use computed to ensure change detection works
   readonly isConnected = this.walletService.isConnected;
   readonly poolStats = this.investmentPoolService.poolStats;
-  readonly userStaked = this.investmentPoolService.userStaked;
-  readonly userPendingProfit = this.investmentPoolService.userPendingProfit;
-  readonly userPoolShare = this.investmentPoolService.userPoolShare;
+  readonly bankBalance = computed(() => this.bankService.bankBalance());
+  readonly userStaked = computed(() => this.investmentPoolService.userStaked());
+  readonly userPendingProfit = computed(() => this.investmentPoolService.userPendingProfit());
+  readonly userPoolShare = computed(() => this.investmentPoolService.userPoolShare());
   readonly isLoading = computed(() =>
     this.investmentPoolService.isLoading() || this.investmentPoolService.isApproving()
   );
@@ -54,10 +57,11 @@ export class InvestmentPoolSectionComponent implements OnInit {
   });
 
   constructor() {
-    // Refresh pool data when wallet connects
+    // Refresh pool and bank data when wallet connects
     effect(() => {
       if (this.isConnected()) {
         this.investmentPoolService.refreshPoolData();
+        this.bankService.refreshBankData();
       }
     });
   }
@@ -66,6 +70,7 @@ export class InvestmentPoolSectionComponent implements OnInit {
     // Initial data load
     if (this.isConnected()) {
       this.investmentPoolService.refreshPoolData();
+      this.bankService.refreshBankData();
     }
   }
 

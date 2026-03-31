@@ -67,35 +67,50 @@
 
   <section class="mt-7 grid grid-cols-1 gap-6 lg:grid-cols-12">
     <div class="flex flex-col gap-6 lg:col-span-4">
-      <article class="dashboard-card rounded-3xl border border-[#283936] bg-[#1a2e2a] p-6">
-        <div class="mb-5 flex items-center justify-between">
-          <h3 class="text-xs font-bold uppercase tracking-[0.18em] text-slate-500">My UDIN Account</h3>
+      <article class="dashboard-card account-card rounded-2xl border border-[#283936] bg-[#1a2e2a] p-6">
+        <div class="mb-4 flex items-start justify-between">
+          <h3 class="account-eyebrow">My UDIN Account</h3>
           <div class="flex items-center gap-2">
             <span class="material-symbols-outlined text-primary">account_balance</span>
             <button
               (click)="refreshBalance()"
               [disabled]="isLoadingBalance()"
-              class="rounded-lg p-1 text-slate-400 transition-colors hover:text-primary disabled:opacity-50 disabled:hover:text-slate-400"
+              class="account-refresh-btn rounded-lg p-1 transition-colors"
               title="Refresh balance"
             >
               <span class="material-symbols-outlined text-xl" [class.animate-spin]="isLoadingBalance()">refresh</span>
             </button>
           </div>
         </div>
-        <p class="text-4xl font-black tracking-tight text-slate-100">{{ tokenBalance() }} UDIN</p>
-        <p class="mt-1 text-lg font-semibold text-primary">~${{ usdValue() }} USD</p>
+
+        <div class="account-main-balance mb-6 space-y-1">
+          <p class="account-total-value">{{ totalBalance() }} UDIN</p>
+        </div>
+
+        <div class="account-breakdown mb-6 grid grid-cols-2 gap-3">
+          <div class="account-breakdown-item">
+            <p class="account-balance-label">Wallet</p>
+            <p class="account-breakdown-value">{{ tokenBalance() }} UDIN</p>
+          </div>
+          <div class="account-breakdown-item">
+            <p class="account-balance-label">Bank</p>
+            <p class="account-breakdown-value account-breakdown-value--accent">{{ bankBalance() }} UDIN</p>
+          </div>
+        </div>
 
         <div class="mt-6 grid grid-cols-2 gap-3">
           <button
-            class="rounded-xl border border-primary/35 bg-primary/10 py-3 text-sm font-bold text-primary transition-colors hover:bg-primary/20"
+            class="account-action-btn account-action-btn--deposit"
             (click)="openDepositModal()"
           >
+            <span class="material-symbols-outlined text-base">south_west</span>
             Deposit
           </button>
           <button
-            class="withdraw-btn rounded-xl border border-[#3a4b48] bg-[#263b37] py-3 text-sm font-bold text-slate-100 transition-colors hover:bg-[#314743]"
+            class="account-action-btn account-action-btn--withdraw withdraw-btn"
             (click)="openWithdrawModal()"
           >
+            <span class="material-symbols-outlined text-base">north_east</span>
             Withdraw
           </button>
         </div>

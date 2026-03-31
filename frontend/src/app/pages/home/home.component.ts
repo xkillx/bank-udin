@@ -9,6 +9,7 @@ import { StakeModalComponent } from '@shared/components/stake-modal/stake-modal.
 import { UnstakeModalComponent } from '@shared/components/unstake-modal/unstake-modal.component';
 import { TransactionHistoryService, TransactionItem } from '@core/services/transaction-history/transaction-history.service';
 import { WalletService } from '@core/services/wallet/wallet.service';
+import { BankService } from '@core/services/bank/bank.service';
 
 @Component({
   selector: 'app-home',
@@ -33,22 +34,30 @@ export class HomeComponent {
   @ViewChild(UnstakeModalComponent) unstakeModal?: UnstakeModalComponent;
 
   private walletService = inject(WalletService);
+  private bankService = inject(BankService);
   readonly transactionHistory = inject(TransactionHistoryService);
 
   // Use signals from service
   readonly transactions = this.transactionHistory.transactions;
   readonly isLoading = this.transactionHistory.isLoading;
 
-  // Token balance display
+  // Balance display
   readonly tokenBalance = computed(() => this.walletService.tokenBalance());
+  readonly bankBalance = computed(() => this.bankService.bankBalance());
+  readonly totalBalance = computed(() => {
+    const wallet = parseFloat(this.tokenBalance()) || 0;
+    const bank = parseFloat(this.bankBalance()) || 0;
+    return (wallet + bank).toFixed(2);
+  });
   readonly usdValue = computed(() => {
-    const balance = parseFloat(this.tokenBalance()) || 0;
+    const balance = parseFloat(this.totalBalance()) || 0;
     return (balance * 1).toFixed(2); // 1 UDIN = $1 USD
   });
   readonly isLoadingBalance = computed(() => this.walletService.isLoadingBalances());
 
   async refreshBalance(): Promise<void> {
     await this.walletService.refreshBalances();
+    await this.bankService.refreshBankData();
   }
 
   openDepositModal(): void {
@@ -99,8 +108,8 @@ export class HomeComponent {
       faucet: 'water_drop',
       deposit: 'account_balance',
       withdraw: 'payments',
-      stake: 'savings',
-      unstake: 'savings',
+      stake: 'account_balance_wallet',
+      unstake: 'account_balance_wallet',
       profit: 'trending_up',
       transfer: 'send',
     };

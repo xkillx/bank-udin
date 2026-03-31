@@ -1,12 +1,13 @@
 // SPDX-License-Identifier: MIT
 pragma solidity ^0.8.20;
 
-import "@openzeppelin/token/ERC20/IERC20.sol";
-import "@openzeppelin/token/ERC20/utils/SafeERC20.sol";
-import "@openzeppelin/access/Ownable.sol";
-import "@openzeppelin/utils/ReentrancyGuard.sol";
-import "@openzeppelin/utils/Pausable.sol";
+import "@openzeppelin/contracts/token/ERC20/IERC20.sol";
+import "@openzeppelin/contracts/token/ERC20/utils/SafeERC20.sol";
+import "@openzeppelin/contracts/access/Ownable.sol";
+import "@openzeppelin/contracts/utils/ReentrancyGuard.sol";
+import "@openzeppelin/contracts/utils/Pausable.sol";
 import "../interfaces/IInvestmentPool.sol";
+import "../interfaces/IBankContract.sol";
 
 /**
  * @title InvestmentPool
@@ -47,6 +48,9 @@ contract InvestmentPool is IInvestmentPool, Ownable, ReentrancyGuard, Pausable {
     /// @notice UDIN token contract
     IERC20 public immutable udinToken;
 
+    /// @notice Bank contract for direct deposits
+    IBankContract public immutable bankContract;
+
     /// @notice Total UDIN staked in the pool
     uint256 public totalStaked;
 
@@ -76,10 +80,13 @@ contract InvestmentPool is IInvestmentPool, Ownable, ReentrancyGuard, Pausable {
     /**
      * @notice Constructor
      * @param _udinToken Address of the UDIN token contract
+     * @param _bankContract Address of the Bank contract for direct deposits
      */
-    constructor(address _udinToken) Ownable(msg.sender) {
+    constructor(address _udinToken, address _bankContract) Ownable(msg.sender) {
         if (_udinToken == address(0)) revert ZeroAddress();
+        if (_bankContract == address(0)) revert ZeroAddress();
         udinToken = IERC20(_udinToken);
+        bankContract = IBankContract(_bankContract);
     }
 
     // ===== Core Functions =====
@@ -148,6 +155,7 @@ contract InvestmentPool is IInvestmentPool, Ownable, ReentrancyGuard, Pausable {
     /**
      * @notice Unstake UDIN tokens from the investment pool
      * @param amount Amount of UDIN to unstake
+     * @param toBank If true, deposit directly to user's bank account
      * @dev Unstaking does not affect pending profits
      * @custom:throws InsufficientStake if amount exceeds staked balance
      *
@@ -155,11 +163,12 @@ contract InvestmentPool is IInvestmentPool, Ownable, ReentrancyGuard, Pausable {
      * 1. Validate amount
      * 2. Update user's stake and total staked
      * 3. Check if user has fully unstaked
+     * 4. If toBank is true, deposit directly to bank; otherwise transfer to wallet
      *
      * Note: Snapshot and userRewardPaid are NOT updated during unstake
      * to preserve profit entitlement until user actually claims
      */
-    function unstake(uint256 amount) external nonReentrant whenNotPaused {
+    function unstake(uint256 amount, bool toBank) external nonReentrant whenNotPaused {
         // Validate amount
         if (amount == 0) revert InvalidAmount(amount);
         if (userStakes[msg.sender] < amount) {
@@ -178,10 +187,22 @@ contract InvestmentPool is IInvestmentPool, Ownable, ReentrancyGuard, Pausable {
             // User can still claim their profit entitlement
         }
 
-        // Transfer tokens to user
-        udinToken.safeTransfer(msg.sender, amount);
+        // Transfer tokens to user's chosen destination
+        if (toBank) {
+            // Approve bank contract to spend UDIN
+            udinToken.safeApprove(address(bankContract), amount);
 
-        emit Unstaked(msg.sender, amount, totalStaked, block.timestamp);
+            // Deposit directly to user's bank account
+            bankContract.depositFor(msg.sender, amount);
+
+            emit Unstaked(msg.sender, amount, totalStaked, block.timestamp);
+            emit DepositedToBank(msg.sender, amount, block.timestamp);
+        } else {
+            // Transfer to user's wallet
+            udinToken.safeTransfer(msg.sender, amount);
+
+            emit Unstaked(msg.sender, amount, totalStaked, block.timestamp);
+        }
     }
 
     /**

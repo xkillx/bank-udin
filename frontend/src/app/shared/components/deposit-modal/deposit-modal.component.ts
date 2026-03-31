@@ -161,6 +161,9 @@ export class DepositModalComponent {
       // Add to transaction history
       this.transactionHistory.addDeposit(result.txHash, amountValue);
 
+      // Refresh bank balance after successful deposit
+      await this.bankService.refreshBankData();
+
       // Close modal after brief delay to show success
       setTimeout(() => this.close(), 2000);
     } catch (error) {

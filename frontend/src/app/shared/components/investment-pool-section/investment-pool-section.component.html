@@ -42,13 +42,13 @@
 
     <div class="pool-stats-grid mb-8 grid grid-cols-2 gap-6 md:grid-cols-4">
       <div class="stat-block">
-        <p class="stat-label">My Investment</p>
-        <p class="stat-value">{{ formatNumber(userStaked()) }} UDIN</p>
+        <p class="stat-label">Bank Balance</p>
+        <p class="stat-value">{{ formatNumber(bankBalance()) }} UDIN</p>
       </div>
 
       <div class="stat-block stat-block-with-divider">
-        <p class="stat-label">Pool Size</p>
-        <p class="stat-value">{{ formatNumber(poolStats().totalStaked) }} UDIN</p>
+        <p class="stat-label">My Investment</p>
+        <p class="stat-value">{{ formatNumber(userStaked()) }} UDIN</p>
       </div>
 
       <div class="stat-block stat-block-with-divider">

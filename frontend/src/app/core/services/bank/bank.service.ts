@@ -191,6 +191,7 @@ export class BankService {
 
     try {
       const balance = await this.contractsService.getBankBalance(address);
+      console.log('Bank balance fetched:', balance);
       this.bankBalance.set(balance);
     } catch (error: any) {
       console.error('Failed to fetch bank balance:', error);

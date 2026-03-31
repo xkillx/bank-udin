@@ -1,5 +1,5 @@
 import { inject, Injectable, signal } from '@angular/core';
-import { BrowserProvider, Contract, formatUnits, parseUnits } from 'ethers';
+import { BrowserProvider, Contract, formatUnits, parseUnits, ethers } from 'ethers';
 import { environment } from '../../../../environments/environment';
 import { Web3Service } from './web3.service';
 import type {
@@ -22,6 +22,10 @@ export class ContractsService {
   // Loading states
   readonly isLoading = signal(false);
   readonly error = signal<string | null>(null);
+
+  // Polygon Amoy requires minimum 25 gwei gas price
+  private readonly POLYGON_AMOY_MIN_GWEI = 25;
+  private readonly POLYGON_AMOY_GAS_PRICE = ethers.parseUnits(this.POLYGON_AMOY_MIN_GWEI.toString(), 'gwei');
 
   constructor() {
     this.initializeContracts();
@@ -75,6 +79,18 @@ export class ContractsService {
     }
   }
 
+  /**
+   * Get transaction overrides for Polygon Amoy (ensures minimum gas price)
+   * Uses legacy gasPrice instead of EIP-1559 to avoid gas tip cap issues
+   */
+  private async getTxOverrides(): Promise<any> {
+    // Polygon Amoy requires minimum 25 gwei
+    // Use legacy gasPrice instead of EIP-1559 to avoid "gas tip cap" errors
+    return {
+      gasPrice: this.POLYGON_AMOY_GAS_PRICE,
+    };
+  }
+
   // ==================== UDIN Token Methods ====================
 
   /**
@@ -107,7 +123,8 @@ export class ContractsService {
       throw new Error('Token contract not initialized');
     }
 
-    return await (this.udinTokenContract as any).claimFaucet();
+    const txOverrides = await this.getTxOverrides();
+    return await (this.udinTokenContract as any).claimFaucet(txOverrides);
   }
 
   /**
@@ -380,7 +397,8 @@ export class ContractsService {
       const bankAddress = environment.contracts.bank;
       // Approve max amount (2^256 - 1)
       const maxAmount = '0x' + 'f'.repeat(64);
-      const tx = await (this.udinTokenContract as any).approve(bankAddress, maxAmount);
+      const txOverrides = await this.getTxOverrides();
+      const tx = await (this.udinTokenContract as any).approve(bankAddress, maxAmount, txOverrides);
       const receipt = await tx.wait();
       return receipt.hash;
     } catch (error: any) {
@@ -404,7 +422,8 @@ export class ContractsService {
 
     try {
       const amountWei = parseUnits(amount, 18);
-      const tx = await (this.bankContract as any).deposit(amountWei);
+      const txOverrides = await this.getTxOverrides();
+      const tx = await (this.bankContract as any).deposit(amountWei, txOverrides);
       const receipt = await tx.wait();
       return receipt.hash;
     } catch (error: any) {
@@ -428,7 +447,8 @@ export class ContractsService {
 
     try {
       const amountWei = parseUnits(amount, 18);
-      const tx = await (this.bankContract as any).withdraw(amountWei);
+      const txOverrides = await this.getTxOverrides();
+      const tx = await (this.bankContract as any).withdraw(amountWei, txOverrides);
       const receipt = await tx.wait();
       return receipt.hash;
     } catch (error: any) {
@@ -640,7 +660,8 @@ export class ContractsService {
       const poolAddress = environment.contracts.investmentPool;
       // Approve max amount (2^256 - 1)
       const maxAmount = '0x' + 'f'.repeat(64);
-      const tx = await (this.udinTokenContract as any).approve(poolAddress, maxAmount);
+      const txOverrides = await this.getTxOverrides();
+      const tx = await (this.udinTokenContract as any).approve(poolAddress, maxAmount, txOverrides);
       const receipt = await tx.wait();
       return receipt.hash;
     } catch (error: any) {
@@ -664,7 +685,8 @@ export class ContractsService {
 
     try {
       const amountWei = parseUnits(amount, 18);
-      const tx = await (this.investmentPoolContract as any).stake(amountWei);
+      const txOverrides = await this.getTxOverrides();
+      const tx = await (this.investmentPoolContract as any).stake(amountWei, txOverrides);
       const receipt = await tx.wait();
       return receipt.hash;
     } catch (error: any) {
@@ -688,7 +710,8 @@ export class ContractsService {
 
     try {
       const amountWei = parseUnits(amount, 18);
-      const tx = await (this.investmentPoolContract as any).unstake(amountWei);
+      const txOverrides = await this.getTxOverrides();
+      const tx = await (this.investmentPoolContract as any).unstake(amountWei, txOverrides);
       const receipt = await tx.wait();
       return receipt.hash;
     } catch (error: any) {
@@ -711,7 +734,8 @@ export class ContractsService {
     this.error.set(null);
 
     try {
-      const tx = await (this.investmentPoolContract as any).claimProfit();
+      const txOverrides = await this.getTxOverrides();
+      const tx = await (this.investmentPoolContract as any).claimProfit(txOverrides);
       const receipt = await tx.wait();
       return receipt.hash;
     } catch (error: any) {

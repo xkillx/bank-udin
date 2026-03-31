@@ -21,6 +21,7 @@ interface IBankContract {
 
     // Core Functions
     function deposit(uint256 amount) external;
+    function depositFor(address user, uint256 amount) external;
     function withdraw(uint256 amount) external;
     function getBalance(address user) external view returns (uint256);
     function getTotalDeposits() external view returns (uint256);

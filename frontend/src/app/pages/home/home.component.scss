@@ -114,6 +114,112 @@ input[type='number']::-webkit-inner-spin-button {
   box-shadow: inset 0 1px 0 rgba(184, 250, 236, 0.08);
 }
 
+.account-card {
+  .account-eyebrow {
+    margin: 0;
+    font-size: 0.74rem;
+    font-weight: 800;
+    text-transform: uppercase;
+    letter-spacing: 0.16em;
+    color: #7f9892;
+  }
+
+  .account-refresh-btn {
+    color: #7f9892;
+
+    &:hover {
+      color: #1ce8c3;
+    }
+
+    &:disabled {
+      opacity: 0.5;
+      color: #7f9892;
+    }
+  }
+
+  .account-balance-label {
+    margin: 0;
+    font-size: 0.67rem;
+    font-weight: 800;
+    text-transform: uppercase;
+    letter-spacing: 0.14em;
+    color: #6f8e87;
+  }
+
+  .account-main-balance {
+    .account-total-value {
+      margin: 0;
+      font-size: clamp(2rem, 4.4vw, 2.35rem);
+      font-weight: 850;
+      letter-spacing: -0.03em;
+      line-height: 1.02;
+      color: #eafaf6;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .account-usd-value {
+      margin: 0;
+      font-size: 1.08rem;
+      font-weight: 650;
+      color: #1ce8c3;
+      font-variant-numeric: tabular-nums;
+    }
+  }
+
+  .account-breakdown {
+    .account-breakdown-item {
+      border: 1px solid #2f4440;
+      border-radius: 0.75rem;
+      background: linear-gradient(100deg, #132825 0%, #0f2522 100%);
+      padding: 0.72rem 0.78rem;
+    }
+
+    .account-breakdown-value {
+      margin: 0.24rem 0 0;
+      font-size: 1.02rem;
+      font-weight: 780;
+      color: #e6f7f2;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .account-breakdown-value--accent {
+      color: #2ee7b4;
+    }
+  }
+
+  .account-action-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.45rem;
+    border-radius: 0.8rem;
+    padding: 0.78rem 1rem;
+    font-size: 0.9rem;
+    font-weight: 800;
+    transition: all 0.2s ease;
+  }
+
+  .account-action-btn--deposit {
+    border: 1px solid rgba(28, 232, 195, 0.34);
+    background: rgba(28, 232, 195, 0.14);
+    color: #1ce8c3;
+
+    &:hover {
+      background: rgba(28, 232, 195, 0.22);
+    }
+  }
+
+  .account-action-btn--withdraw {
+    border: 1px solid #3a4b48;
+    background: #263b37;
+    color: #e6f7f2;
+
+    &:hover {
+      background: #314743;
+    }
+  }
+}
+
 .hero-highlights-label {
   margin: 0;
   font-size: 0.71rem;
@@ -240,6 +346,67 @@ input[type='number']::-webkit-inner-spin-button {
   border-color: #d4e6df !important;
   background: #fcfffd !important;
   box-shadow: 0 10px 24px rgba(16, 63, 52, 0.07);
+}
+
+:host-context(.theme-light) .account-card {
+  .account-eyebrow {
+    color: #4d6f67;
+  }
+
+  .account-refresh-btn {
+    color: #5f7f77;
+
+    &:hover {
+      color: #0ca98a;
+    }
+  }
+
+  .account-balance-label {
+    color: #7ca19a;
+  }
+
+  .account-total-value {
+    color: #12352f;
+  }
+
+  .account-usd-value {
+    color: #0db793;
+  }
+
+  .account-breakdown {
+    .account-breakdown-item {
+      border-color: #bfd8d0;
+      background: linear-gradient(100deg, #103631 0%, #0a2f2a 100%);
+    }
+
+    .account-breakdown-value {
+      color: #e8fbf5;
+    }
+
+    .account-breakdown-value--accent {
+      color: #12ddb0;
+    }
+  }
+
+  .account-action-btn--deposit {
+    border-color: #8fd4c2;
+    background: #dff5ee;
+    color: #0a8d73;
+
+    &:hover {
+      background: #d2ede5;
+    }
+  }
+
+  .account-action-btn--withdraw {
+    border-color: #95c8bb;
+    background: #e8f4ef;
+    color: #164c42;
+
+    &:hover {
+      background: #dff0e9;
+    }
+  }
 }
 
 :host-context(.theme-light) .dashboard-page .text-slate-100 {

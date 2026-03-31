@@ -1,11 +1,11 @@
 // SPDX-License-Identifier: MIT
 pragma solidity ^0.8.20;
 
-import "@openzeppelin/token/ERC20/IERC20.sol";
-import "@openzeppelin/token/ERC20/utils/SafeERC20.sol";
-import "@openzeppelin/access/Ownable.sol";
-import "@openzeppelin/utils/ReentrancyGuard.sol";
-import "@openzeppelin/utils/Pausable.sol";
+import "@openzeppelin/contracts/token/ERC20/IERC20.sol";
+import "@openzeppelin/contracts/token/ERC20/utils/SafeERC20.sol";
+import "@openzeppelin/contracts/access/Ownable.sol";
+import "@openzeppelin/contracts/utils/ReentrancyGuard.sol";
+import "@openzeppelin/contracts/utils/Pausable.sol";
 
 /**
  * @title BankContract
@@ -71,6 +71,33 @@ contract BankContract is Ownable, ReentrancyGuard, Pausable {
         }
 
         emit Deposited(msg.sender, amount, block.timestamp);
+    }
+
+    /**
+     * @notice Deposit UDIN tokens into the bank on behalf of a user
+     * @param user Address of the user to deposit for
+     * @param amount Amount of UDIN to deposit
+     * @dev Allows contracts (e.g., InvestmentPool) to deposit directly to user's bank account
+     */
+    function depositFor(address user, uint256 amount) external nonReentrant whenNotPaused {
+        if (amount == 0) revert InvalidAmount(amount);
+        if (user == address(0)) revert ZeroAddress();
+
+        // Track if this is a new user
+        bool isNewUser = balances[user] == 0;
+
+        // Transfer tokens from caller (e.g., InvestmentPool) to bank
+        udinToken.safeTransferFrom(msg.sender, address(this), amount);
+
+        // Update state for the user
+        balances[user] += amount;
+        totalDeposits += amount;
+
+        if (isNewUser) {
+            userCount++;
+        }
+
+        emit Deposited(user, amount, block.timestamp);
     }
 
     /**
